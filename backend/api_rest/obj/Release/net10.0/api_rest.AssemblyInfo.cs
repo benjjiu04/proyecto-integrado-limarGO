@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("api_rest")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+41f5b3f5bb0cd2942cd9e82837c99446b7b1cbf2")]
 [assembly: System.Reflection.AssemblyProductAttribute("api_rest")]
 [assembly: System.Reflection.AssemblyTitleAttribute("api_rest")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

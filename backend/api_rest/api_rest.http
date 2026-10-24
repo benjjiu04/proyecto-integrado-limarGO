@@ -1,13 +1,6 @@
 @api_rest_HostAddress = http://localhost:5081
 
-POST {{api_rest_HostAddress}}/LimarGO/
+DELETE {{api_rest_HostAddress}}/pruebalimargo/
 Accept: application/json
-
-{
-    "conductor": "juan",
-    "kilometros": 15.90,
-    "fecha": "2026-10-22"
-
-}
 
 ###

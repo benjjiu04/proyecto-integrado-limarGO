@@ -3227,11 +3227,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\eduar\\Documentos\\c_sharp\\api_rest\\api_rest\\api_rest.csproj",
+      "projectUniqueName": "C:\\Users\\eduar\\Documentos\\proyecto_limarGO\\backend\\api_rest\\api_rest.csproj",
       "projectName": "api_rest",
-      "projectPath": "C:\\Users\\eduar\\Documentos\\c_sharp\\api_rest\\api_rest\\api_rest.csproj",
+      "projectPath": "C:\\Users\\eduar\\Documentos\\proyecto_limarGO\\backend\\api_rest\\api_rest.csproj",
       "packagesPath": "C:\\Users\\eduar\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\eduar\\Documentos\\c_sharp\\api_rest\\api_rest\\obj\\",
+      "outputPath": "C:\\Users\\eduar\\Documentos\\proyecto_limarGO\\backend\\api_rest\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

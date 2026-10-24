@@ -18,6 +18,30 @@
         "tags": [
           "PruebaLimarGo"
         ],
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "destino",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fecha",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -26,7 +50,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Viaje"
+                    "$ref": "#/components/schemas/Viajes"
                   }
                 }
               },
@@ -34,7 +58,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Viaje"
+                    "$ref": "#/components/schemas/Viajes"
                   }
                 }
               },
@@ -42,7 +66,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Viaje"
+                    "$ref": "#/components/schemas/Viajes"
                   }
                 }
               }
@@ -58,17 +82,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Viaje"
+                "$ref": "#/components/schemas/Viajes"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Viaje"
+                "$ref": "#/components/schemas/Viajes"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/Viaje"
+                "$ref": "#/components/schemas/Viajes"
               }
             }
           },
@@ -80,17 +104,58 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/Viaje"
+                  "$ref": "#/components/schemas/Viajes"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Viaje"
+                  "$ref": "#/components/schemas/Viajes"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Viaje"
+                  "$ref": "#/components/schemas/Viajes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/PruebaLimarGo/{id}": {
+      "delete": {
+        "tags": [
+          "PruebaLimarGo"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Viajes"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Viajes"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Viajes"
                 }
               }
             }
@@ -101,34 +166,89 @@
   },
   "components": {
     "schemas": {
-      "Viaje": {
+      "Viajes": {
         "required": [
-          "kilometros"
+          "costo",
+          "destino",
+          "fecha",
+          "hora",
+          "kmIda",
+          "kmVuelta"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          },
-          "conductor": {
-            "type": "string"
-          },
-          "fechaViaje": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "kilometros": {
+          "costo": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "number",
               "string"
             ],
             "format": "double"
+          },
+          "destino": {
+            "type": "string"
+          },
+          "estado": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "hora": {
+            "type": "string",
+            "format": "time"
+          },
+          "kmIda": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "kmVuelta": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "clientesId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "conductoresId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "vehiculosId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       }

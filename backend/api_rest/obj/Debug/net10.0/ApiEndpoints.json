@@ -1,8 +1,8 @@
 [
   {
-    "ContainingType": "api_rest.Controllers.PruebaLimarGoController",
+    "ContainingType": "ViajesController",
     "Method": "GetViaje",
-    "RelativePath": "PruebaLimarGo",
+    "RelativePath": "Viajes",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
@@ -36,9 +36,9 @@
     ]
   },
   {
-    "ContainingType": "api_rest.Controllers.PruebaLimarGoController",
+    "ContainingType": "ViajesController",
     "Method": "PostViaje",
-    "RelativePath": "PruebaLimarGo",
+    "RelativePath": "Viajes",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -62,9 +62,29 @@
     ]
   },
   {
-    "ContainingType": "api_rest.Controllers.PruebaLimarGoController",
+    "ContainingType": "ViajesController",
+    "Method": "MostrarOpciones",
+    "RelativePath": "Viajes",
+    "HttpMethod": "OPTIONS",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Net.Http.HttpResponseMessage",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "ViajesController",
     "Method": "DeleteViaje",
-    "RelativePath": "PruebaLimarGo/{id}",
+    "RelativePath": "Viajes/{id}",
     "HttpMethod": "DELETE",
     "IsController": true,
     "Order": 0,
@@ -75,16 +95,6 @@
         "IsRequired": true
       }
     ],
-    "ReturnTypes": [
-      {
-        "Type": "api_rest.DatabaseSQL.Tablas.Viajes",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
+    "ReturnTypes": []
   }
 ]

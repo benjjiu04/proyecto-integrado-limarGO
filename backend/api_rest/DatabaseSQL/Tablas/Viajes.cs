@@ -31,13 +31,15 @@ namespace api_rest.DatabaseSQL.Tablas {
 
         [Column("km_vuelta")]
         public required decimal KmVuelta { get; set; }
-        
+
         /*las claves foraneas deben comenzar con el nombre de la clase seguido de Id,
         o sino, el framework no podrá saber la relacion.*/
         [Column("id_cliente")]
+        [ForeignKey("Clientes")]
         public int ClientesId { get; set; }
 
         [Column("id_conductor")]
+        [ForeignKey("Conductores")]
         public int ConductoresId { get; set; }
 
         [Column("id_vehiculo")]
@@ -47,26 +49,6 @@ namespace api_rest.DatabaseSQL.Tablas {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
-
-        /// <summary>
-        /// metodo que regresa el primer viaje que encuentra segun un id.
-        /// de lo contrario regresa un objeto null.
-        /// </summary>
-        /// <param name="id">el id que tiene el viaje</param>
-        /// <returns></returns>
-        public static async Task<Viajes?> GetViaje(int id) {
-
-            LimarGoContext bd = new();
-            var viajeEncontrado = bd.Viajes.FirstOrDefaultAsync(viaje => viaje.Id == id);
-
-            if (viajeEncontrado != null) {
-                return
-                    await viajeEncontrado;
-            }
-
-            return null;
-           
-        }
     }
 
 }

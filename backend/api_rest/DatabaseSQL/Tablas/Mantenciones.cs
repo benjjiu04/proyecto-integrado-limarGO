@@ -17,6 +17,7 @@ namespace api_rest.DatabaseSQL.Tablas {
         public required decimal KmMantencion { get; set; }
 
         [Column("id_vehiculo")]
+        [ForeignKey("Vehiculos")]
         public int VehiculosId { get; set; }
 
         [Column("id_mantencion")]

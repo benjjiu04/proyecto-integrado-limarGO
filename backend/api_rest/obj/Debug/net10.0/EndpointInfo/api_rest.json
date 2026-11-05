@@ -13,10 +13,10 @@
     }
   ],
   "paths": {
-    "/PruebaLimarGo": {
+    "/Viajes": {
       "get": {
         "tags": [
-          "PruebaLimarGo"
+          "Viajes"
         ],
         "parameters": [
           {
@@ -76,7 +76,7 @@
       },
       "post": {
         "tags": [
-          "PruebaLimarGo"
+          "Viajes"
         ],
         "requestBody": {
           "content": {
@@ -120,12 +120,39 @@
             }
           }
         }
+      },
+      "options": {
+        "tags": [
+          "Viajes"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpResponseMessage"
+                }
+              }
+            }
+          }
+        }
       }
     },
-    "/PruebaLimarGo/{id}": {
+    "/Viajes/{id}": {
       "delete": {
         "tags": [
-          "PruebaLimarGo"
+          "Viajes"
         ],
         "parameters": [
           {
@@ -141,24 +168,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Viajes"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Viajes"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Viajes"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -166,6 +176,173 @@
   },
   "components": {
     "schemas": {
+      "HttpContent": {
+        "type": "object",
+        "properties": {
+          "headers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/KeyValuePairOfstringAndIEnumerableOfstring"
+            }
+          }
+        }
+      },
+      "HttpMethod": {
+        "required": [
+          "method"
+        ],
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string"
+          }
+        }
+      },
+      "HttpRequestMessage": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^\\d+(\\.\\d+){1,3}$",
+            "type": "string"
+          },
+          "versionPolicy": {
+            "$ref": "#/components/schemas/HttpVersionPolicy"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HttpContent"
+              }
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/HttpMethod"
+          },
+          "requestUri": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uri"
+          },
+          "headers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/KeyValuePairOfstringAndIEnumerableOfstring"
+            }
+          },
+          "properties": {
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "options": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "HttpResponseMessage": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^\\d+(\\.\\d+){1,3}$",
+            "type": "string"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HttpContent"
+              }
+            ]
+          },
+          "statusCode": {
+            "$ref": "#/components/schemas/HttpStatusCode"
+          },
+          "reasonPhrase": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "headers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/KeyValuePairOfstringAndIEnumerableOfstring"
+            }
+          },
+          "trailingHeaders": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/KeyValuePairOfstringAndIEnumerableOfstring"
+            }
+          },
+          "requestMessage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HttpRequestMessage"
+              }
+            ]
+          },
+          "isSuccessStatusCode": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HttpStatusCode": {
+        "type": "integer"
+      },
+      "HttpVersionPolicy": {
+        "type": "integer"
+      },
+      "KeyValuePairOfstringAndIEnumerableOfstring": {
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "value": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "Viajes": {
         "required": [
           "costo",
@@ -256,7 +433,7 @@
   },
   "tags": [
     {
-      "name": "PruebaLimarGo"
+      "name": "Viajes"
     }
   ]
 }

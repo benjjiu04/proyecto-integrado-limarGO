@@ -1,9 +1,0 @@
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\api_rest.exe
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\appsettings.Development.json
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\appsettings.json
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\api_rest.dll
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\api_rest.deps.json
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\api_rest.runtimeconfig.json
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\api_rest.pdb
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\Microsoft.AspNetCore.OpenApi.dll
-C:\Users\eduar\Documentos\c_sharp\api_rest\api_rest\obj\Release\net10.0\PubTmp\Out\Microsoft.OpenApi.dll

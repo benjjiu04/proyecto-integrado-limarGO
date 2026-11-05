@@ -116,8 +116,8 @@ bld/
 [Ll]og/
 [Ll]ogs/
 
-**/backend/obj/**
-**/backend/bin/**
+**/backend/api_rest/obj/**
+**/backend/api_rest/bin/**
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/

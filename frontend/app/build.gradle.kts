@@ -36,8 +36,10 @@ android {
 }
 
 dependencies {
+  implementation(libs.kotlinx.datetime)
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.activity.compose)
+  implementation(files("libs/PeticionHttp-1.1.2.jar"))
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)

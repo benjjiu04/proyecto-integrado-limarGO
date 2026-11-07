@@ -15,6 +15,6 @@ operator fun TextUnit.minus(other: TextUnit): TextUnit{
 }
 
 //sobrecarga del operador + para la unidad dp.
-operator fun Dp.plus(other: TextUnit): Dp {
-  return (this.value + other.value).dp
+operator fun Dp.minus(other: TextUnit): Dp {
+  return (this.value - other.value).dp
 }

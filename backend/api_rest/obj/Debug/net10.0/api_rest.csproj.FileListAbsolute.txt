@@ -344,7 +344,6 @@ C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\rj
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\scopedcss\scopedcss.cache
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\scopedcss\bundle\api_rest.styles.css
-C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\compressed\9gquvuqkl3-{0}-v9rs148v1l-v9rs148v1l.gz
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\staticwebassets.build.json
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\staticwebassets.build.json.cache
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\staticwebassets.development.json
@@ -359,3 +358,4 @@ C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\co
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\compressed\p14be6q4yo-{0}-scyj3pnqhf-scyj3pnqhf.gz
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\api_rest.RazorAssemblyInfo.cache
 C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\api_rest.RazorAssemblyInfo.cs
+C:\Users\eduar\Documentos\proyecto_limarGO\backend\api_rest\obj\Debug\net10.0\compressed\9gquvuqkl3-{0}-jqjcmdgtct-jqjcmdgtct.gz

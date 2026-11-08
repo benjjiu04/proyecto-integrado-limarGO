@@ -1,4 +1,4 @@
-
+using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
 using Microsoft.AspNetCore.Mvc;
@@ -14,10 +14,11 @@ public class ViajesController : Controller {
     public ViajesController(LimarGoContext context) {
         limarGo = context;
     }
-
+    
     //metodo pare recibir una peticion GET junto con los filtros opcionales de estado, destino, etc.
     [HttpGet]
-    public async Task<List<Viajes>> GetViaje(string? estado, string? destino, DateOnly? fecha) {
+    public async Task<List<Viajes>> GetViaje(OpcionesQuery opcionQuery, string? estado, string? destino, DateOnly? fecha,
+                                            decimal? costo) {
 
         var viajes = limarGo.Viajes;
         var query = limarGo.Viajes.AsQueryable();
@@ -34,6 +35,37 @@ public class ViajesController : Controller {
 
         if (fecha != null) {
             query = viajes.Where(viaje => viaje.Fecha == fecha);
+        }
+
+        if (costo != null) {
+
+            switch (opcionQuery) {
+
+                case OpcionesQuery.Igual:
+
+                    query = viajes.Where(viaje => viaje.Costo == costo);
+                    break;
+                
+                case OpcionesQuery.Menor:
+
+                    query = viajes.Where(viaje => viaje.Costo < costo);
+                    break;
+                
+                case OpcionesQuery.Mayor:
+
+                    query = viajes.Where(viaje => viaje.Costo > costo);
+                    break;
+
+                case OpcionesQuery.MayorIgual:
+
+                    query = viajes.Where(viaje => viaje.Costo >= costo);
+                    break;
+
+                case OpcionesQuery.MenorIgual:
+
+                    query = viajes.Where(viaje => viaje.Costo <= costo);
+                    break;
+            }
         }
 
 

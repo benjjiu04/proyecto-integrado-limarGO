@@ -46,8 +46,6 @@ public class ClientesController : Controller {
     [HttpPost]
     public async Task<ActionResult<Clientes>> PostCliente(Clientes cliente) {
 
-   
-        DateTime fecha_hora_ahora = DateTime.UtcNow;
 
         //validaciones antes de poder recibir la petición.
 
@@ -59,21 +57,40 @@ public class ClientesController : Controller {
             return BadRequest("NO puede dejar vacio la direccion del cliente.");
         }
 
-        if (cliente.FechaRegistro > fecha_hora_ahora) {
-            return BadRequest("La fecha NO puede ser una fecha futura.");
-        }
+ 
+
 
         limarGo.Clientes.Add(cliente);          // 1. marca el objeto como pendiente
         await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
 
-        return CreatedAtAction(nameof(cliente), new { id = cliente.Id }, cliente);
+        return CreatedAtAction(nameof(GetCliente), new { id = cliente.Id }, cliente);
     }
 
 
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult?> DeleteCliente(int id) {
+    [HttpDelete("")]
+    public async Task<IActionResult?> DeleteCliente(int? id, string? nombre) {
 
-        Clientes? cliente = await limarGo.Clientes.FindAsync(id);
+        Clientes? cliente = null;
+
+        if (id != null && nombre != null) {
+
+            cliente = await limarGo.Clientes.Where(clien => clien.Id == id)
+                .Where(clien => clien.Nombre == nombre)
+                .FirstAsync();
+        }
+
+        else if (id != null) {
+
+            cliente = await limarGo.Clientes.Where(clien => clien.Id == id)
+                .FirstAsync();
+        }
+
+        else if (nombre != null) {
+
+            cliente = await limarGo.Clientes.Where(clien => clien.Nombre == nombre)
+                .FirstAsync();
+        }
+
 
         if (cliente == null) {
             return NotFound();
@@ -85,13 +102,5 @@ public class ClientesController : Controller {
         return NoContent();
 
     }
-    //metodo que muestra que metodos http puede recibir la api.
-    [HttpOptions]
-    public HttpResponseMessage MostrarOpciones() {
-
-        var respuesta = new HttpResponseMessage();
-        respuesta.Headers.Add("Allow", "GET, POST, DELETE, OPTIONS");
-
-        return respuesta;
-    }
+   
 }

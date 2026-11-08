@@ -107,7 +107,7 @@ public class ViajesController : Controller {
     }
 
     //se utiliza el metodo GetViaje para obtener el viaje segun el id, y luego eliminarlo con la instancia de limarGoContext.
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{criteria}")]
     public async Task<IActionResult?> DeleteViaje(int id) {
 
         Viajes? viaje = await limarGo.Viajes.FindAsync(id);
@@ -122,13 +122,5 @@ public class ViajesController : Controller {
         return NoContent();
 
     }
-    //metodo que muestra que metodos http puede recibir la api.
-    [HttpOptions]
-    public HttpResponseMessage MostrarOpciones() {
-
-        var respuesta = new HttpResponseMessage();
-        respuesta.Headers.Add("Allow", "GET, POST, DELETE, OPTIONS");
-
-        return respuesta;
-    }
+   
 }

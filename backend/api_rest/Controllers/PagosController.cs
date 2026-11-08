@@ -113,13 +113,5 @@ public class PagosController : Controller {
         return NoContent();
 
     }
-    //metodo que muestra que metodos http puede recibir la api.
-    [HttpOptions]
-    public HttpResponseMessage MostrarOpciones() {
 
-        var respuesta = new HttpResponseMessage();
-        respuesta.Headers.Add("Allow", "GET, POST, DELETE, OPTIONS");
-
-        return respuesta;
-    }
 }

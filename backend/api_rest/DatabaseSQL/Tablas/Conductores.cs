@@ -22,6 +22,5 @@ namespace api_rest.DatabaseSQL.Tablas {
         public int Id { get; set; }
 
 
-        public bool EsRutValido() { return true; } //TODO: terminar de implementar el algoritmo mod11
     }
 }

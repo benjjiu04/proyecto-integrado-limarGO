@@ -1,10 +1,12 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
+
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("[controller]")]
 public class MantencionesController : Controller {
@@ -20,6 +22,7 @@ public class MantencionesController : Controller {
     //metodo pare recibir una peticion GET junto con filtros opcionales.
     //los pagos se pueden filtrar por monto y metodo.
     [HttpGet]
+    [Authorize(Roles = "lectura")]
     public async Task<List<Mantenciones>> GetMantencion(OpcionesQuery opcionQuery, decimal? kmMantencion, DateOnly? fecha) {
 
         var mantenciones = limarGo.Mantenciones;
@@ -30,27 +33,27 @@ public class MantencionesController : Controller {
 
             switch (opcionQuery) {
 
-                case OpcionesQuery.Igual:
+                case OpcionesQuery.Eq:
 
                     query = mantenciones.Where(mantencion => mantencion.KmMantencion == kmMantencion);
                     break;
 
-                case OpcionesQuery.Mayor:
+                case OpcionesQuery.Gt:
 
                     query = mantenciones.Where(mantencion => mantencion.KmMantencion > kmMantencion);
                     break;
 
-                case OpcionesQuery.Menor:
+                case OpcionesQuery.Lt:
 
                     query = mantenciones.Where(mantencion => mantencion.KmMantencion < kmMantencion);
                     break;
 
-                case OpcionesQuery.MenorIgual:
+                case OpcionesQuery.Lte:
 
                     query = mantenciones.Where(mantencion => mantencion.KmMantencion <= kmMantencion);
                     break;
 
-                case OpcionesQuery.MayorIgual:
+                case OpcionesQuery.Gte:
 
                     query = mantenciones.Where(mantencion => mantencion.KmMantencion >= kmMantencion);
                     break;
@@ -61,27 +64,27 @@ public class MantencionesController : Controller {
 
             switch (opcionQuery) {
 
-                case OpcionesQuery.Igual:
+                case OpcionesQuery.Eq:
 
                     query = mantenciones.Where(mantencion => mantencion.Fecha == fecha);
                     break;
 
-                case OpcionesQuery.Menor:
+                case OpcionesQuery.Lt:
 
                     query = mantenciones.Where(mantencion => mantencion.Fecha < fecha);
                     break;
 
-                case OpcionesQuery.Mayor:
+                case OpcionesQuery.Gt:
 
                     query = mantenciones.Where(mantencion => mantencion.Fecha > fecha);
                     break;
 
-                case OpcionesQuery.MayorIgual:
+                case OpcionesQuery.Gte:
 
                     query = mantenciones.Where(mantencion => mantencion.Fecha >= fecha);
                     break;
 
-                case OpcionesQuery.MenorIgual:
+                case OpcionesQuery.Lte:
 
                     query = mantenciones.Where(mantencion => mantencion.Fecha <= fecha);
                     break;
@@ -94,6 +97,7 @@ public class MantencionesController : Controller {
 
 
     [HttpPost]
+    [Authorize(Roles = "escritura")]
     public async Task<ActionResult<Mantenciones>> PostMantencion(Mantenciones mantencion) {
 
 
@@ -103,7 +107,7 @@ public class MantencionesController : Controller {
             return BadRequest("Los kilometros NO pueden ser menor o igual a 0.");
         }
 
-        if (mantencion.PiezasCambiadas.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(mantencion.PiezasCambiadas)) {
             return BadRequest("NO puede dejar vacio las piezas cambiadas.");
         }
 

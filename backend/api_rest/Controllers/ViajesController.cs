@@ -1,10 +1,11 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("[controller]")]
 public class ViajesController : Controller {
@@ -41,27 +42,27 @@ public class ViajesController : Controller {
 
             switch (opcionQuery) {
 
-                case OpcionesQuery.Igual:
+                case OpcionesQuery.Eq:
 
                     query = viajes.Where(viaje => viaje.Costo == costo);
                     break;
                 
-                case OpcionesQuery.Menor:
+                case OpcionesQuery.Lt:
 
                     query = viajes.Where(viaje => viaje.Costo < costo);
                     break;
                 
-                case OpcionesQuery.Mayor:
+                case OpcionesQuery.Gt:
 
                     query = viajes.Where(viaje => viaje.Costo > costo);
                     break;
 
-                case OpcionesQuery.MayorIgual:
+                case OpcionesQuery.Gte:
 
                     query = viajes.Where(viaje => viaje.Costo >= costo);
                     break;
 
-                case OpcionesQuery.MenorIgual:
+                case OpcionesQuery.Lte:
 
                     query = viajes.Where(viaje => viaje.Costo <= costo);
                     break;
@@ -85,7 +86,7 @@ public class ViajesController : Controller {
         if (viaje.Costo <= 0)
             return BadRequest("El costo no puede ser menor o igual a 0.");
 
-        if (viaje.Destino.IsNullOrEmpty())
+        if (string.IsNullOrEmpty(viaje.Destino))
             return BadRequest("No puede dejar vacio el destino.");
 
         if (viaje.KmIda <= 0)
@@ -107,7 +108,7 @@ public class ViajesController : Controller {
     }
 
     //se utiliza el metodo GetViaje para obtener el viaje segun el id, y luego eliminarlo con la instancia de limarGoContext.
-    [HttpDelete("{criteria}")]
+    [HttpDelete("{id:int}")]
     public async Task<IActionResult?> DeleteViaje(int id) {
 
         Viajes? viaje = await limarGo.Viajes.FindAsync(id);

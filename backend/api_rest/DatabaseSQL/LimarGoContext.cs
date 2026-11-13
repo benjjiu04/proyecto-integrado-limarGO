@@ -17,7 +17,14 @@ namespace api_rest.DatabaseSQL {
 
         //este metodo es para decirle al framework qué columnas tienen valores por defectos.
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
-            
+
+            modelBuilder.Entity<Usuarios>(entidad => {
+                entidad.Property(ent => ent.Rol)
+                .HasConversion(
+                    rol => rol.Valor,
+                    valorDb => TiposDeRoles.ToText(valorDb));
+            });
+
             modelBuilder.Entity<Usuarios>(entidad => {
                 entidad.Property(ent => ent.Activo).HasDefaultValue(true);
                 entidad.Property(ent => ent.FechaCreacion).HasDefaultValueSql("'(getdate())'");

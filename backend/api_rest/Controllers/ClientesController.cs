@@ -1,10 +1,13 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
+
+//ahora todas las peticiones requieren autorizacion.
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("[controller]")]
 public class ClientesController : Controller {
@@ -20,7 +23,8 @@ public class ClientesController : Controller {
     //metodo pare recibir una peticion GET junto con filtros opcionales.
     //los pagos se pueden filtrar por monto y metodo.
     [HttpGet]
-    public async Task<List<Clientes>> GetCliente(OpcionesQuery opcionQuery, string? nombre, string? direccion) {
+    [Authorize(Roles = "lectura")]
+    public async Task<List<Clientes>> GetCliente(string? nombre, string? direccion) {
 
         var cliente = limarGo.Clientes;
         var query = limarGo.Clientes.AsQueryable();
@@ -44,16 +48,17 @@ public class ClientesController : Controller {
 
 
     [HttpPost]
+    [Authorize(Roles = "escritura")]
     public async Task<ActionResult<Clientes>> PostCliente(Clientes cliente) {
 
 
         //validaciones antes de poder recibir la petición.
 
-        if (cliente.Nombre.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(cliente.Nombre)) {
             return BadRequest("El nombre del cliente NO puede estar vació");
         }
 
-        if (cliente.Direccion.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(cliente.Direccion)) {
             return BadRequest("NO puede dejar vacio la direccion del cliente.");
         }
 
@@ -67,29 +72,11 @@ public class ClientesController : Controller {
     }
 
 
-    [HttpDelete("")]
-    public async Task<IActionResult?> DeleteCliente(int? id, string? nombre) {
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult?> DeleteCliente(int id) {
 
-        Clientes? cliente = null;
 
-        if (id != null && nombre != null) {
-
-            cliente = await limarGo.Clientes.Where(clien => clien.Id == id)
-                .Where(clien => clien.Nombre == nombre)
-                .FirstAsync();
-        }
-
-        else if (id != null) {
-
-            cliente = await limarGo.Clientes.Where(clien => clien.Id == id)
-                .FirstAsync();
-        }
-
-        else if (nombre != null) {
-
-            cliente = await limarGo.Clientes.Where(clien => clien.Nombre == nombre)
-                .FirstAsync();
-        }
+        var cliente = await limarGo.Clientes.FindAsync(id);
 
 
         if (cliente == null) {

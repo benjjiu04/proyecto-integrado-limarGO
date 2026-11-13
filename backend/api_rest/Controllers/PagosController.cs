@@ -1,10 +1,12 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
+
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("[controller]")]
 public class PagosController : Controller {
@@ -20,6 +22,7 @@ public class PagosController : Controller {
     //metodo pare recibir una peticion GET junto con filtros opcionales.
     //los pagos se pueden filtrar por monto y metodo.
     [HttpGet]
+    [Authorize(Roles = "lectura")]
     public async Task<List<Pagos>> GetPago(OpcionesQuery opcionQuery, int? monto, string? metodo) {
 
         var pagos = limarGo.Pagos;
@@ -30,27 +33,27 @@ public class PagosController : Controller {
 
             //switch case que valida que valor del enum se usó, para filtros mas detallados.
             switch (opcionQuery) {
-                case OpcionesQuery.Igual:
+                case OpcionesQuery.Eq:
 
                     query = pagos.Where(pagos => pagos.Monto == monto);
                     break;
 
-                case OpcionesQuery.Mayor:
+                case OpcionesQuery.Gt:
 
                     query = pagos.Where(pago => pago.Monto > monto);
                     break;
 
-                case OpcionesQuery.Menor:
+                case OpcionesQuery.Lt:
 
                     query = pagos.Where(vehiculo => vehiculo.Monto < monto);
                     break;
 
-                case OpcionesQuery.MayorIgual:
+                case OpcionesQuery.Gte:
 
                     query = pagos.Where(vehiculo => vehiculo.Monto >= monto);
                     break;
 
-                case OpcionesQuery.MenorIgual:
+                case OpcionesQuery.Lte:
 
                     query = pagos.Where(vehiculo => vehiculo.Monto <= monto);
                     break;
@@ -72,6 +75,7 @@ public class PagosController : Controller {
 
 
     [HttpPost]
+    [Authorize(Roles = "escritura")]
     public async Task<ActionResult<Pagos>> PostPago(Pagos pago) {
 
         //hay que convertir el datetime para poder obtener el dia de hoy y poder compararlo con un objeto DateOnly.
@@ -83,7 +87,7 @@ public class PagosController : Controller {
             return BadRequest("El monto NO puede ser menor o igual a 0.");
         }
 
-        if (pago.Estado.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(pago.Estado)) {
             return BadRequest("No puede dejar vacio el estado del pago.");
         }
 

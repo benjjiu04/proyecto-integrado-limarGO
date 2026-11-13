@@ -1,10 +1,13 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
+
+//solo el o los admins tendran acceso a la tabla de usuarios.
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("[controller]")]
 public class UsuariosController : Controller {
@@ -46,7 +49,7 @@ public class UsuariosController : Controller {
 
         if (rol != null) {
 
-            query = usuarios.Where(usuario => usuario.Rol == rol);
+            query = usuarios.Where(usuario => usuario.Rol.Valor == rol);
 
         }
 
@@ -62,19 +65,19 @@ public class UsuariosController : Controller {
 
         //validaciones antes de poder recibir la petición.
 
-        if (usuario.Nombre.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(usuario.Nombre)) {
             return BadRequest("El nombre del usuario NO puede estar vacio");
         }
 
-        if (usuario.Correo.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(usuario.Correo)) {
             return BadRequest("NO puede dejar vacio el correo del usuario.");
         }
 
-        if (usuario.Contraseña.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(usuario.Contraseña)) {
             return BadRequest("NO puede dejar vacio la contraseña del usuario.");
         }
 
-        if (usuario.Rol.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(usuario.Rol.Valor)) {
             return BadRequest("NO puede dejar vacio el rol del usuario.");
         }
 
@@ -87,31 +90,13 @@ public class UsuariosController : Controller {
     }
 
 
-    [HttpDelete("")]
-    public async Task<IActionResult?> DeleteUsuario(string? nombre, string? correo) {
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult?> DeleteUsuario(int id) {
 
-        Usuarios? usuario = null;
-
-        //ahora el delete puede ser mas especifico, se pueden usar 1 o mas condiciones.
-        if (nombre != null) {
-
-            usuario = await limarGo.Usuarios.Where(usuario => usuario.Nombre == nombre).FirstAsync();
-        }
-
-        else if (correo != null) {
-            usuario = await limarGo.Usuarios.Where(usuario => usuario.Correo == correo).FirstAsync();
-        }
-
-        else if (correo != null && nombre != null) {
-            usuario = await limarGo.Usuarios.Where(usuario => usuario.Correo == correo)
-                .Where(usuario => usuario.Nombre == nombre).FirstAsync();
-        }
-
-
+        var usuario = await limarGo.Usuarios.FindAsync(id);
 
         if (usuario == null) {
-            
-            return NotFound();
+            return NotFound(); 
         }
 
         limarGo.Usuarios.Remove(usuario);

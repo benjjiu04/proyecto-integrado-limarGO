@@ -1,10 +1,12 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
+
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("[controller]")]
 public class VehiculosController : Controller {
@@ -29,27 +31,27 @@ public class VehiculosController : Controller {
 
             //switch case que valida que valor del enum se usó, para filtros mas detallados.
             switch (opcionQuery) {
-                case OpcionesQuery.Igual:
+                case OpcionesQuery.Eq:
 
                     query = vehiculos.Where(vehiculo => vehiculo.Año == año);
                     break;
 
-                case OpcionesQuery.Mayor:
+                case OpcionesQuery.Gt:
 
                     query = vehiculos.Where(vehiculo => vehiculo.Año > año);
                     break;
 
-                case OpcionesQuery.Menor:
+                case OpcionesQuery.Lt:
 
                     query = vehiculos.Where(vehiculo => vehiculo.Año < año);
                     break;
 
-                case OpcionesQuery.MayorIgual:
+                case OpcionesQuery.Gte:
 
                     query = vehiculos.Where(vehiculo => vehiculo.Año >= año);
                     break;
 
-                case OpcionesQuery.MenorIgual:
+                case OpcionesQuery.Lte:
                     query = vehiculos.Where(vehiculo => vehiculo.Año <= año);
                     break;
             
@@ -75,6 +77,7 @@ public class VehiculosController : Controller {
 
 
     [HttpPost]
+    [Authorize(Roles = "escritura")]
     public async Task<ActionResult<Vehiculos>> PostVehiculo(Vehiculos vehiculo) {
         
         //validaciones antes de poder recibir la petición.
@@ -83,7 +86,7 @@ public class VehiculosController : Controller {
             return BadRequest("Los kilometros NO pueden ser menor a 0.");
         }
 
-        if (vehiculo.Estado.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(vehiculo.Estado)) {
             return BadRequest("No puede dejar vacio el estado del vehiculo.");
         }
 

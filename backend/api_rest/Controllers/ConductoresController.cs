@@ -1,11 +1,11 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
-using Azure.Core;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("[controller]")]
 public class ConductoresController : Controller {
@@ -21,7 +21,8 @@ public class ConductoresController : Controller {
     //metodo pare recibir una peticion GET junto con filtros opcionales.
     //los pagos se pueden filtrar por monto y metodo.
     [HttpGet]
-    public async Task<List<Conductores>> GetConductor(OpcionesQuery opcionQuery, string? nombre, string? rut, 
+    [Authorize(Roles = "lectura")]
+    public async Task<List<Conductores>> GetConductor(string? nombre, string? rut, 
                                                       string? telefono) {
 
         var conductores = limarGo.Conductores;
@@ -50,12 +51,13 @@ public class ConductoresController : Controller {
 
 
     [HttpPost]
+    [Authorize(Roles = "escritura")]
     public async Task<ActionResult<Conductores>> PostConductor(Conductores conductor) {
 
 
         //validaciones antes de poder recibir la petición.
 
-        if (conductor.Nombre.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(conductor.Nombre)) {
             return BadRequest("El nombre del conductor NO puede estar vacio");
         }
 
@@ -69,7 +71,7 @@ public class ConductoresController : Controller {
             }
         }
 
-        if (conductor.Rut.IsNullOrEmpty()) {
+        if (string.IsNullOrEmpty(conductor.Rut)) {
             return BadRequest("NO puede dejar vacio el rut del conductor.");
         }
         else if (!Validaciones.EsRutValido(conductor.Rut)) {
@@ -86,59 +88,10 @@ public class ConductoresController : Controller {
 
 
 
-    [HttpDelete("")]
-    public async Task<IActionResult?> DeleteConductor(int? id, string? nombre, string? rut) {
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult?> DeleteConductor(int id) {
 
-        Conductores? conductor = null;
-
-        //se valida si se busca por id, nombre, rut, los 3, nombre y rut, rut e id.
-        if (id != null && nombre != null && rut != null) {
-
-            conductor = await limarGo.Conductores.Where(conducto => conducto.Id == id)
-                .Where(conducto => conducto.Nombre == nombre)
-                .Where(conducto => conducto.Rut == rut)
-                .FirstAsync();
-        }
-
-        else if (id != null && rut != null) {
-            
-            conductor = await limarGo.Conductores.Where(conducto => conducto.Id == id)
-                .Where(conducto => conducto.Rut == rut).FirstAsync();
-
-        }
-
-        else if (id != null && nombre != null) {
-
-            conductor = await limarGo.Conductores.Where(conducto => conducto.Id == id)
-                .Where(conducto => conducto.Nombre == nombre)
-                .FirstAsync();
-        }
-        
-        else  if (nombre != null && rut != null) {
-
-            conductor = await limarGo.Conductores.Where(conducto => conducto.Nombre == nombre)
-                .Where(conducto => conducto.Rut == rut)
-                .FirstAsync();
-        }
-
-        else if (id != null) {
-
-            conductor = await limarGo.Conductores.Where(conducto => conducto.Id == id)
-                .FirstAsync();
-        }
-
-        else if (nombre != null) {
-
-            conductor = await limarGo.Conductores.Where(conducto => conducto.Nombre == nombre)
-                .FirstAsync();
-        }
-
-        else if (rut != null) {
-
-            conductor = await limarGo.Conductores.Where(conducto => conducto.Rut == rut)
-                .FirstAsync();
-        }
-
+        var conductor = await limarGo.Conductores.FindAsync(id);
 
 
         if (conductor == null) {

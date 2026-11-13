@@ -11,71 +11,72 @@ using System.Security.Claims;
 using System.Text;
 
 namespace api_rest.Controllers {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class AuthController : ControllerBase {
-       
-        private readonly LimarGoContext limargodb;
-        private readonly IConfiguration configuracion;
+  [Route("api/[controller]")]
+  [ApiController]
+  public class AuthController : ControllerBase {
 
-        public AuthController(LimarGoContext db, IConfiguration config){
+    private readonly LimarGoContext limargodb;
+    private readonly IConfiguration configuracion;
 
-            limargodb = db;
-            configuracion = config;
-        }
+    public AuthController(LimarGoContext db, IConfiguration config) {
 
-        public record LoginRequest(string Correo, string Contraseña);
-        
-        [AllowAnonymous]
-        [HttpPost("login")]
+      limargodb = db;
+      configuracion = config;
+    }
 
-        public async Task<IActionResult> Login(LoginRequest data_usuario) {
+    public record LoginRequest(string Correo, string Contraseña);
 
-            var usuario = await limargodb.Usuarios
-                  .FirstOrDefaultAsync(usu => usu.Correo == data_usuario.Correo && usu.Activo);
+    [AllowAnonymous]
+    [HttpPost("login")]
 
-            if (usuario == null) {
-                return Unauthorized("la contraseña o el correo son invalidos, o no tiene los permisos suficientes.");
-            }
+    public async Task<IActionResult> Login(LoginRequest data_usuario) {
 
-            var hash = new PasswordHasher<object>();
+      var usuario = await limargodb.Usuarios
+            .FirstOrDefaultAsync(usu => usu.Correo == data_usuario.Correo && usu.Activo);
 
-            //compara ambas contraseñas para ver si son las mismas.
-            var resultado = hash.VerifyHashedPassword(null!, usuario.Contraseña, data_usuario.Contraseña);
+      if (usuario == null) {
+        return Unauthorized("la contraseña o el correo son invalidos, o no tiene los permisos suficientes.");
+      }
 
-            if (resultado == PasswordVerificationResult.Failed) {
-                return Unauthorized("la contraseña o el correo son invalidos, o no tiene los permisos suficientes.");
-            }
+      var hash = new PasswordHasher<object>();
 
-            int tiempoExpiracion = 1;
-            var claims = new[]{
+      //compara ambas contraseñas para ver si son las mismas.
+      var resultado = hash.VerifyHashedPassword(null!, usuario.Contraseña, data_usuario.Contraseña);
+
+      if (resultado == PasswordVerificationResult.Failed) {
+        return Unauthorized("la contraseña o el correo son invalidos, o no tiene los permisos suficientes.");
+      }
+
+      int tiempoExpiracion = 1;
+      var claims = new[]{
                 new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
                 new Claim(ClaimTypes.Email, usuario.Correo),
                 new Claim(ClaimTypes.Role, usuario.Rol.Valor)
-            
+
             };
 
-            var jwtKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuracion["Jwt:Key"]!));
-            var credenciales = new SigningCredentials(jwtKey, SecurityAlgorithms.HmacSha256);
+      var jwtKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuracion["Jwt:Key"]!));
+      var credenciales = new SigningCredentials(jwtKey, SecurityAlgorithms.HmacSha256);
 
-            var jwtToken = new JwtSecurityToken(
-                issuer: configuracion["Jwt:Issuer"],
-                audience: configuracion["Jwt:Audience"],
-                claims: claims,
-                //el token expira despues de que pase una hora.
-                expires: DateTime.UtcNow.AddHours(tiempoExpiracion),
-                signingCredentials: credenciales
-                );
-            //mensaje json que se mostrará cuando el status sea 200.
-            
-            return Ok(new {
-                token = new JwtSecurityTokenHandler().WriteToken(jwtToken),
-                duracion = $"{tiempoExpiracion} horas",
-            }
-            );
-        
-        }
+      var jwtToken = new JwtSecurityToken(
+          issuer: configuracion["Jwt:Issuer"],
+          audience: configuracion["Jwt:Audience"],
+          claims: claims,
+          //el token expira despues de que pase una hora.
+          expires: DateTime.UtcNow.AddHours(tiempoExpiracion),
+          signingCredentials: credenciales
+          );
+      //mensaje json que se mostrará cuando el status sea 200.
 
-        
+      return Ok(new
+      {
+        token = new JwtSecurityTokenHandler().WriteToken(jwtToken),
+        duracion = $"{tiempoExpiracion} horas",
+      }
+      );
+
     }
+
+
+  }
 }

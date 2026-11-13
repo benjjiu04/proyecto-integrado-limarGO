@@ -13,26 +13,26 @@ builder.Services.AddDbContext<LimarGoContext>(options => options.UseSqlServer(co
 builder.Services.AddAuthentication()
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, opciones => {
 
-        opciones.MetadataAddress = builder.Configuration["Api:MetadataAddress"]!;
-        opciones.Authority = builder.Configuration["Api:Authority"];
-        opciones.Audience = builder.Configuration["Api:Audience"];
+      opciones.MetadataAddress = builder.Configuration["Api:MetadataAddress"]!;
+      opciones.Authority = builder.Configuration["Api:Authority"];
+      opciones.Audience = builder.Configuration["Api:Audience"];
 
-        opciones.TokenValidationParameters = new TokenValidationParameters {
+      opciones.TokenValidationParameters = new TokenValidationParameters {
 
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidAudiences = builder.Configuration.GetSection("Jwt:ValidAudiences").Get<string[]>(),
-            ValidIssuers = builder.Configuration.GetSection("Jwt:ValidIssuers").Get<string[]>(),
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(
-                    builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("el jwt key no está.")
-                    )
-                )
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidAudiences = builder.Configuration.GetSection("Jwt:ValidAudiences").Get<string[]>(),
+        ValidIssuers = builder.Configuration.GetSection("Jwt:ValidIssuers").Get<string[]>(),
+        IssuerSigningKey = new SymmetricSecurityKey(
+              Encoding.UTF8.GetBytes(
+                  builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("el jwt key no está.")
+                  )
+              )
 
-          
-        };
+
+      };
     });
 
 // Add services to the container.
@@ -46,7 +46,7 @@ var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment()) {
-    app.MapOpenApi();
+  app.MapOpenApi();
 }
 
 //solo comentar esta linea cuando se esté haciendo testing!!

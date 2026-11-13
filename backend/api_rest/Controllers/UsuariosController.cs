@@ -13,95 +13,95 @@ using Microsoft.EntityFrameworkCore;
 public class UsuariosController : Controller {
 
 
-    private readonly LimarGoContext limarGo;
+  private readonly LimarGoContext limarGo;
 
-    public UsuariosController(LimarGoContext context) {
-        limarGo = context;
-    }
- 
+  public UsuariosController(LimarGoContext context) {
+    limarGo = context;
+  }
 
-    //metodo pare recibir una peticion GET junto con filtros opcionales.
-    //los pagos se pueden filtrar por monto y metodo.
-    [HttpGet]
-    public async Task<List<Usuarios>> GetUsuario(string? nombre, string? correo, string? contraseña,
-                                                 string? rol) {
 
-        var usuarios = limarGo.Usuarios;
-        var query = limarGo.Usuarios.AsQueryable();
+  //metodo pare recibir una peticion GET junto con filtros opcionales.
+  //los pagos se pueden filtrar por monto y metodo.
+  [HttpGet]
+  public async Task<List<Usuarios>> GetUsuario(string? nombre, string? correo, string? contraseña,
+                                               string? rol) {
 
-        //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
-        if (nombre != null) {
+    var usuarios = limarGo.Usuarios;
+    var query = limarGo.Usuarios.AsQueryable();
 
-            query = usuarios.Where(usuario => usuario.Nombre == nombre);
-        }  
+    //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
+    if (nombre != null) {
 
-        if (correo != null) {
-            
-            query = usuarios.Where(usuario => usuario.Correo == correo);
-
-        }
-
-        if (contraseña != null) {
-
-            query = usuarios.Where(usuario => usuario.Contraseña == contraseña);
-
-        }
-
-        if (rol != null) {
-
-            query = usuarios.Where(usuario => usuario.Rol.Valor == rol);
-
-        }
-
-        return await
-            query
-                .ToListAsync();
+      query = usuarios.Where(usuario => usuario.Nombre == nombre);
     }
 
+    if (correo != null) {
 
-    [HttpPost]
-    public async Task<ActionResult<Usuarios>> PostUsuario(Usuarios usuario) {
+      query = usuarios.Where(usuario => usuario.Correo == correo);
+
+    }
+
+    if (contraseña != null) {
+
+      query = usuarios.Where(usuario => usuario.Contraseña == contraseña);
+
+    }
+
+    if (rol != null) {
+
+      query = usuarios.Where(usuario => usuario.Rol.Valor == rol);
+
+    }
+
+    return await
+        query
+            .ToListAsync();
+  }
 
 
-        //validaciones antes de poder recibir la petición.
-
-        if (string.IsNullOrEmpty(usuario.Nombre)) {
-            return BadRequest("El nombre del usuario NO puede estar vacio");
-        }
-
-        if (string.IsNullOrEmpty(usuario.Correo)) {
-            return BadRequest("NO puede dejar vacio el correo del usuario.");
-        }
-
-        if (string.IsNullOrEmpty(usuario.Contraseña)) {
-            return BadRequest("NO puede dejar vacio la contraseña del usuario.");
-        }
-
-        if (string.IsNullOrEmpty(usuario.Rol.Valor)) {
-            return BadRequest("NO puede dejar vacio el rol del usuario.");
-        }
+  [HttpPost]
+  public async Task<ActionResult<Usuarios>> PostUsuario(Usuarios usuario) {
 
 
+    //validaciones antes de poder recibir la petición.
 
-        limarGo.Usuarios.Add(usuario);          // 1. marca el objeto como pendiente
-        await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
+    if (string.IsNullOrEmpty(usuario.Nombre)) {
+      return BadRequest("El nombre del usuario NO puede estar vacio");
+    }
 
-        return CreatedAtAction(nameof(GetUsuario), new { id = usuario.Id }, usuario);
+    if (string.IsNullOrEmpty(usuario.Correo)) {
+      return BadRequest("NO puede dejar vacio el correo del usuario.");
+    }
+
+    if (string.IsNullOrEmpty(usuario.Contraseña)) {
+      return BadRequest("NO puede dejar vacio la contraseña del usuario.");
+    }
+
+    if (string.IsNullOrEmpty(usuario.Rol.Valor)) {
+      return BadRequest("NO puede dejar vacio el rol del usuario.");
     }
 
 
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult?> DeleteUsuario(int id) {
 
-        var usuario = await limarGo.Usuarios.FindAsync(id);
+    limarGo.Usuarios.Add(usuario);          // 1. marca el objeto como pendiente
+    await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
 
-        if (usuario == null) {
-            return NotFound(); 
-        }
+    return CreatedAtAction(nameof(GetUsuario), new { id = usuario.Id }, usuario);
+  }
 
-        limarGo.Usuarios.Remove(usuario);
-        await limarGo.SaveChangesAsync();
 
-        return NoContent();
+  [HttpDelete("{id:int}")]
+  public async Task<IActionResult?> DeleteUsuario(int id) {
+
+    var usuario = await limarGo.Usuarios.FindAsync(id);
+
+    if (usuario == null) {
+      return NotFound();
     }
+
+    limarGo.Usuarios.Remove(usuario);
+    await limarGo.SaveChangesAsync();
+
+    return NoContent();
+  }
 }

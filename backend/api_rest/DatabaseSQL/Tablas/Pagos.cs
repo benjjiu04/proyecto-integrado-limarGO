@@ -3,9 +3,9 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 
-namespace api_rest.DatabaseSQL.Tablas{
-  
-  public class Pagos{
+namespace api_rest.DatabaseSQL.Tablas {
+
+  public class Pagos {
 
 
     [Column("fecha_pago")]
@@ -29,7 +29,7 @@ namespace api_rest.DatabaseSQL.Tablas{
     [Column("estado")]
     public string? Estado { get; set; } //contiene un valor por defecto asi que no se le pone required.
 
-    }
+  }
 
 
 }

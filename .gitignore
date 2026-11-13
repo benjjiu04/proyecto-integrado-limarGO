@@ -472,3 +472,7 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+TestController.cs
+test_auth.py
+pass_hash.py

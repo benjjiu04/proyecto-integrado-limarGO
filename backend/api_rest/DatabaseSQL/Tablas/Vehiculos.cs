@@ -21,7 +21,7 @@ namespace api_rest.DatabaseSQL.Tablas {
         public required decimal KmActual { get; set; }
 
         [Column("estado")]
-        public string Estado { get; set; } //la columna ya tiene valor por defecto asi que no hay que usar required.
+        public string? Estado { get; set; } //la columna ya tiene valor por defecto asi que no hay que usar required.
 
         [Column("id_vehiculo")]
         [Key]

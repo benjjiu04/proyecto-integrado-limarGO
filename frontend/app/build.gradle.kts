@@ -16,7 +16,28 @@ android {
     versionCode = 1
     versionName = "1.0"
 
-    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    // 1. Obtiene la ruta desde tu variable de entorno (ej. C:\Users\eduar\secrets.json)
+    val secretsPath = System.getenv("CREDENCIALES") ?: ""
+    val secretsFile = file(secretsPath)
+
+    // 2. Lee el contenido JSON del archivo si existe; si no, usa "{}"
+    val rawJson = if (secretsPath.isNotEmpty() && secretsFile.exists()) {
+      secretsFile.readText(Charsets.UTF_8)
+    } else {
+      "{}"
+    }
+
+    // 3. Limpia saltos de línea y escapa comillas para evitar errores en BuildConfig.java
+    val escapedJson = rawJson
+      .replace("\r", "")
+      .replace("\n", "")
+      .replace("\"", "\\\"")
+
+    buildConfigField("String", "SECRETS", "\"$escapedJson\"")
+  }
+
+  buildFeatures {
+    buildConfig = true
   }
 
   buildTypes {

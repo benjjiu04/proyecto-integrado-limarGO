@@ -27,7 +27,7 @@ builder.Services.AddAuthentication()
         ValidIssuers = builder.Configuration.GetSection("Jwt:ValidIssuers").Get<string[]>(),
         IssuerSigningKey = new SymmetricSecurityKey(
               Encoding.UTF8.GetBytes(
-                  builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("no está el jwt key.")
+                  builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("el jwt key no está.")
                   )
               )
 

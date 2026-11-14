@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,11 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
 import benjaminv_isabel.app.proyectolimargo.Colores
-import benjaminv_isabel.app.proyectolimargo.MainActivity
-import benjaminv_isabel.app.proyectolimargo.ViewModelApi
-import benjaminv_isabel.app.proyectolimargo.esPuntuacionValida
+import benjaminv_isabel.app.proyectolimargo.ViewModelApiViajes
 
 import benjaminv_isabel.app.proyectolimargo.minus
 import benjaminv_isabel.app.proyectolimargo.plus
@@ -48,7 +44,7 @@ import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
 @Composable
-fun RegistrarViaje(modifier: Modifier = Modifier, viewModelApi: ViewModelApi = viewModel()) {
+fun RegistrarViaje(modifier: Modifier = Modifier, viewModelApiViajes: ViewModelApiViajes = viewModel()) {
   //variables globales para los textos.
   val tamañoNormal: TextUnit = 18.sp
   val tamañoTitulo = 28.sp
@@ -172,11 +168,12 @@ fun RegistrarViaje(modifier: Modifier = Modifier, viewModelApi: ViewModelApi = v
       state = destino
     )
 
+    Spacer(Modifier.height(espacioWidgets))
     //input de la fecha.
     TextField(
       label = {
         Text(
-          text = "Ingrese el destino",
+          text = "Ingrese la fecha",
           fontSize = tamañoNormal
         )
       },
@@ -223,10 +220,10 @@ fun RegistrarViaje(modifier: Modifier = Modifier, viewModelApi: ViewModelApi = v
       ),
       onClick = {
 
-        viewModelApi.enviarDataViajes(dataViajes)
+        viewModelApiViajes.enviarDataViajes(dataViajes)
 
       },
-      enabled = !viewModelApi.apiCargando
+      enabled = !viewModelApiViajes.apiCargando
     )
   }
 }

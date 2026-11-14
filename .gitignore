@@ -476,3 +476,4 @@ google-services.json
 TestController.cs
 test_auth.py
 pass_hash.py
+hash_pass.py

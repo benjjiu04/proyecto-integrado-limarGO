@@ -27,21 +27,23 @@ android {
     }
   }
   compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
   }
   buildFeatures {
     compose = true
   }
+  buildToolsVersion = "36.0.0"
 }
 
 dependencies {
   implementation(libs.kotlinx.datetime)
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.activity.compose)
-  implementation(files("libs/PeticionHttp-1.1.2.jar"))
   implementation(libs.androidx.compose.material3)
+  implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
   implementation(libs.androidx.compose.ui)
+  implementation(files("libs/PeticionHttp-1.1.3.jar"))
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)

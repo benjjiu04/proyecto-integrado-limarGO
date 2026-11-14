@@ -1,11 +1,11 @@
 package benjaminv_isabel.app.proyectolimargo.serializador
-import android.icu.math.BigDecimal
+import java.math.BigDecimal
 import kotlinx.serialization.Serializable
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 //data class para serializar la tabla de viajes para hacer POST y GET a la api.
-@Serializable
+ @Serializable
 data class Viajes(
 
   //TODO: terminar la serializacion con las columnas
@@ -15,9 +15,11 @@ data class Viajes(
   val kmVuelta: BigDecimal,
   val fecha: LocalDate,
   val hora: LocalTime,
-  val estado: String?,
-  val clientesId: Int?,
-  val conductoresId: Int?,
-  val id: Int?
+  val estado: String? = null,
+  val id: Int? = null,
+  val idViaje: Int? = null,
+  val idConductor: Int? = null,
+  val idCliente: Int? = null,
+  val idVehiculo: Int? = null
 
 )

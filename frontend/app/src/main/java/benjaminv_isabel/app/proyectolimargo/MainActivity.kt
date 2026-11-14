@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import benjaminv_isabel.app.proyectolimargo.ui.theme.ProyectoLimarGOTheme
 
 import benjaminv_isabel.app.proyectolimargo.vistas.*
-import benjaminv.libs.peticion_http.PeticionHttp
 
 
 class MainActivity : ComponentActivity() {
@@ -31,11 +30,11 @@ class MainActivity : ComponentActivity() {
 
         Scaffold(modifier = Modifier.fillMaxSize()) {
 
-          VistaViajes.RegistrarViaje(
-            this,
+          RegistrarViaje(
               Modifier
                 .padding(start = 15.dp, end = 15.dp, bottom = 15.dp).
                 fillMaxSize()
+
             )
 
         }

@@ -73,7 +73,7 @@ public class ClientesController : Controller {
 
 
   [HttpDelete("{id:int}")]
-  public async Task<IActionResult?> DeleteCliente(int id) {
+  public async Task<IActionResult> DeleteCliente(int id) {
 
 
     var cliente = await limarGo.Clientes.FindAsync(id);
@@ -89,5 +89,12 @@ public class ClientesController : Controller {
     return NoContent();
 
   }
+
+
+  [HttpPatch]
+  public Task<IActionResult> PatchCliente() {
+
+  }
+ 
 
 }

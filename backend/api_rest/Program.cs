@@ -16,9 +16,16 @@ builder.Services.AddAuthentication(opciones =>{
 })
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, opciones => {
 
-      opciones.MetadataAddress = builder.Configuration["Api:MetadataAddress"]!;
-      opciones.Authority = builder.Configuration["Api:Authority"];
-      opciones.Audience = builder.Configuration["Api:Audience"];
+
+      opciones.Events = new JwtBearerEvents {
+        OnAuthenticationFailed = context => {
+          // Esto imprimirá la causa raíz en la consola de Azure
+          Console.WriteLine("==========================================");
+          Console.WriteLine($"ERROR 401 JWT: {context.Exception.Message}");
+          Console.WriteLine("==========================================");
+          return Task.CompletedTask;
+        }
+      };
 
       opciones.TokenValidationParameters = new TokenValidationParameters {
 
@@ -37,6 +44,8 @@ builder.Services.AddAuthentication(opciones =>{
 
       };
     });
+
+
 
 // Add services to the container.
 

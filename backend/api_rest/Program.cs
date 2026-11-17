@@ -10,7 +10,10 @@ var connectionString = builder.Configuration.GetConnectionString("LimarGoContext
 builder.Services.AddDbContext<LimarGoContext>(options => options.UseSqlServer(connectionString));
 
 //autenticacion con token web json y credenciales de rol de admin.
-builder.Services.AddAuthentication()
+builder.Services.AddAuthentication(opciones =>{
+  opciones.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+  opciones.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, opciones => {
 
       opciones.MetadataAddress = builder.Configuration["Api:MetadataAddress"]!;

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-[Authorize(Roles = "admin")]
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class ConductoresController : Controller {
@@ -21,7 +21,7 @@ public class ConductoresController : Controller {
   //metodo pare recibir una peticion GET junto con filtros opcionales.
   //los pagos se pueden filtrar por monto y metodo.
   [HttpGet]
-  [Authorize(Roles = "lectura")]
+  [Authorize(Policy = "PuedeLeerDatos")]
   public async Task<List<Conductores>> GetConductor(string? nombre, string? rut,
                                                     string? telefono) {
 
@@ -51,7 +51,7 @@ public class ConductoresController : Controller {
 
 
   [HttpPost]
-  [Authorize(Roles = "escritura")]
+  [Authorize(Roles = "PuedeEscribirDatos")]
   public async Task<ActionResult<Conductores>> PostConductor(Conductores conductor) {
 
 
@@ -89,6 +89,7 @@ public class ConductoresController : Controller {
 
 
   [HttpDelete("{id:int}")]
+  [Authorize(Roles = "admin")]
   public async Task<IActionResult?> DeleteConductor(int id) {
 
     var conductor = await limarGo.Conductores.FindAsync(id);

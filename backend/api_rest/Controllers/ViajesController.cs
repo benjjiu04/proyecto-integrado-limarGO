@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-[Authorize(Roles = "admin")]
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class ViajesController : Controller {
@@ -18,6 +18,7 @@ public class ViajesController : Controller {
 
   //metodo pare recibir una peticion GET junto con los filtros opcionales de estado, destino, etc.
   [HttpGet]
+  [Authorize(Policy = "PuedeLeerDatos")]
   public async Task<List<Viajes>> GetViaje(OpcionesQuery opcionQuery, string? estado, string? destino, DateOnly? fecha,
                                           decimal? costo) {
 
@@ -77,6 +78,7 @@ public class ViajesController : Controller {
 
 
   [HttpPost]
+  [Authorize(Policy = "PuedeEscribirDatos")]
   public async Task<ActionResult<Viajes>> PostViaje(Viajes viaje) {
 
     //hay que convertir el datetime para poder obtener el dia de hoy y poder compararlo con un objeto DateOnly.
@@ -109,6 +111,7 @@ public class ViajesController : Controller {
 
   //se utiliza el metodo GetViaje para obtener el viaje segun el id, y luego eliminarlo con la instancia de limarGoContext.
   [HttpDelete("{id:int}")]
+  [Authorize(Roles = "admin")]
   public async Task<IActionResult?> DeleteViaje(int id) {
 
     Viajes? viaje = await limarGo.Viajes.FindAsync(id);

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 
-[Authorize(Roles = "admin")]
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class MantencionesController : Controller {
@@ -22,7 +22,7 @@ public class MantencionesController : Controller {
   //metodo pare recibir una peticion GET junto con filtros opcionales.
   //los pagos se pueden filtrar por monto y metodo.
   [HttpGet]
-  [Authorize(Roles = "lectura")]
+  [Authorize(Policy = "PuedeLeerDatos")]
   public async Task<List<Mantenciones>> GetMantencion(OpcionesQuery opcionQuery, decimal? kmMantencion, DateOnly? fecha) {
 
     var mantenciones = limarGo.Mantenciones;
@@ -97,7 +97,7 @@ public class MantencionesController : Controller {
 
 
   [HttpPost]
-  [Authorize(Roles = "escritura")]
+  [Authorize(Policy = "PuedeLeerDatos")]
   public async Task<ActionResult<Mantenciones>> PostMantencion(Mantenciones mantencion) {
 
 
@@ -120,6 +120,7 @@ public class MantencionesController : Controller {
 
 
   [HttpDelete("{id:int}")]
+  [Authorize(Roles = "admin")]
   public async Task<IActionResult?> DeleteMantencion(int id) {
 
     Mantenciones? mantencion = await limarGo.Mantenciones.FindAsync(id);

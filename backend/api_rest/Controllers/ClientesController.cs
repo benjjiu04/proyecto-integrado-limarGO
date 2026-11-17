@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 
 //ahora todas las peticiones requieren autorizacion.
-[Authorize(Roles = "admin")]
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class ClientesController : Controller {
@@ -23,7 +23,7 @@ public class ClientesController : Controller {
   //metodo pare recibir una peticion GET junto con filtros opcionales.
   //los pagos se pueden filtrar por monto y metodo.
   [HttpGet]
-  [Authorize(Roles = "lectura")]
+  [Authorize(Policy = "PuedeLeerDatos")]
   public async Task<List<Clientes>> GetCliente(string? nombre, string? direccion) {
 
     var cliente = limarGo.Clientes;
@@ -48,7 +48,7 @@ public class ClientesController : Controller {
 
 
   [HttpPost]
-  [Authorize(Roles = "escritura")]
+  [Authorize(Policy = "PuedeEscribirDatos")]
   public async Task<ActionResult<Clientes>> PostCliente(Clientes cliente) {
 
 
@@ -73,6 +73,7 @@ public class ClientesController : Controller {
 
 
   [HttpDelete("{id:int}")]
+  [Authorize(Roles = "admin")]
   public async Task<IActionResult> DeleteCliente(int id) {
 
 

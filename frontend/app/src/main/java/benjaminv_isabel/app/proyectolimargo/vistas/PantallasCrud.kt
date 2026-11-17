@@ -55,6 +55,7 @@ import kotlin.time.Clock
 
 @Composable
 fun Encabezado(titulo: String, subtitulo: String) {
+
     Column(modifier = Modifier.padding(top = 20.dp, bottom = 4.dp)) {
         Text(titulo, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
         Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -196,6 +197,7 @@ fun <T : Any> PantallaCrud(
                         val nuevo = construir(valores.toMap())
                         errorForm = ""
                         vm.crear(nuevo) { valores.clear() }
+
                     } catch (err: IllegalArgumentException) {
                         errorForm = err.message ?: "Revise los datos."
                     }

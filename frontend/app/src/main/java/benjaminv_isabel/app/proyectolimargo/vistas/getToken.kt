@@ -15,14 +15,21 @@ suspend fun getToken(clientePeticion: PeticionHttp): Auth? {
 
     return when (val respuesta = clientePeticion.post(credenciales)) {
         is RespuestaHttp.Success -> try {
+
+          Log.d("info_api", "raw json: ${respuesta.respuestaBody}\nmensaje de estatus: ${respuesta.estatusPeticion.valor} ${respuesta.estatusPeticion.mensaje}\n")
             json.decodeFromString<Auth>(respuesta.respuestaBody)
-        } catch (err: Exception) {
-            Log.d("info_api", "respuesta de login inesperada: ${err.message}")
-            null
+
+
+        }
+
+        catch (err: Exception) {
+            Log.e("info_api", "respuesta de login inesperada: ${err.message}", err)
+            return null
         }
 
         is RespuestaHttp.Failure, is RespuestaHttp.NoResponse -> {
-            Log.d("info_api", respuesta.respuestaBody)
+
+            Log.e("info_api", respuesta.respuestaBody)
             null
         }
     }

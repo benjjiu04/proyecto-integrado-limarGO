@@ -1,5 +1,7 @@
-package benjaminv_isabel.app.proyectolimargo
+package benjaminv_isabel.app.proyectolimargo.vistas
 
+import android.util.Log
+import benjaminv_isabel.app.proyectolimargo.getToken
 import benjaminv_isabel.app.proyectolimargo.peticionhttp.PeticionHttp
 
 object ApiClient {
@@ -9,15 +11,21 @@ object ApiClient {
     private val peticionLogin = PeticionHttp("$URL_BASE/api/auth/login", timeOutSegundos = 20)
 
     suspend fun peticion(ruta: String): PeticionHttp {
+      Log.e("info_api", "Iniciando peticion a $ruta")
         if (token == null) {
-            token = try {
+
+          token =
+            try {
                 getToken(peticionLogin)?.token
-            } catch (err: Exception) {
-                null
+            }
+            catch (err: Exception) {
+              Log.e("info_api", "erro al obtener token:", err)
+              null
             }
         }
 
         val headers = token?.let { listOf("Authorization" to "Bearer $it") }
+        Log.e("info_api", "headers enviados: $headers")
         return PeticionHttp("$URL_BASE/$ruta", timeOutSegundos = 20, headers = headers)
     }
 }

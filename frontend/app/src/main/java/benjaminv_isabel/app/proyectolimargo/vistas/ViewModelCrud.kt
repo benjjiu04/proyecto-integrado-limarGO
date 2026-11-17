@@ -1,5 +1,6 @@
 package benjaminv_isabel.app.proyectolimargo
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +11,7 @@ import benjaminv_isabel.app.proyectolimargo.serializador.Clientes
 import benjaminv_isabel.app.proyectolimargo.serializador.Conductores
 import benjaminv_isabel.app.proyectolimargo.serializador.Mantenciones
 import benjaminv_isabel.app.proyectolimargo.serializador.Vehiculos
+import benjaminv_isabel.app.proyectolimargo.vistas.ApiClient
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
@@ -41,21 +43,26 @@ abstract class ViewModelCrud<T : Any>(
 
     private fun textoError(respuesta: RespuestaHttp): String =
         respuesta.respuestaBody.ifBlank {
-            respuesta.estatusPeticion.mensaje ?: "La API rechazó la operación (puede que el registro esté en uso)."
+            return respuesta.estatusPeticion.mensaje ?: "La API rechazó la operación (puede que el registro esté en uso)."
         }
 
     fun cargar() {
         viewModelScope.launch {
             cargando = true
             try {
-                val respuesta = ApiClient.peticion(ruta).get()
-                if (respuesta is RespuestaHttp.Success) {
+              Log.e("info_api", "1. Antes de llamar a peticion")
+              val respuesta = ApiClient.peticion(ruta).get()
+
+              if (respuesta is RespuestaHttp.Success) {
                     items = json.decodeFromString(ListSerializer(serializador), respuesta.respuestaBody)
-                } else {
+
+              } else {
                     mensaje = textoError(respuesta)
                 }
+
             } catch (err: Exception) {
                 mensaje = err.message
+
             } finally {
                 cargando = false
             }
@@ -71,8 +78,9 @@ abstract class ViewModelCrud<T : Any>(
                 val respuesta = ApiClient.peticion(ruta).post(cuerpo)
 
                 if (respuesta is RespuestaHttp.Success) {
-                    mensaje = "Guardado correctamente."
-                    alExito()
+                  mensaje = "Guardado correctamente."
+                  alExito()
+
                 } else {
                     mensaje = textoError(respuesta)
                 }

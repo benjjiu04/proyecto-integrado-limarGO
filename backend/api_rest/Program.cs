@@ -38,12 +38,11 @@ builder.Services.AddAuthentication()
 // Add services to the container.
 
 
-builder.Services.AddAuthorization(opciones =>{
-  opciones.AddPolicy("PuedeLeerDatos", politicas => politicas.RequireRole("admin", "lectura"));
-  opciones.AddPolicy("PuedeEscribirDatos", politicas => politicas.RequireRole("admin", "escritura"));
-
-
-});
+builder.Services.AddAuthorizationBuilder()
+                                     // Add services to the container.
+                                     .AddPolicy("PuedeLeerDatos", politicas => politicas.RequireRole("admin", "lectura"))
+                                     // Add services to the container.
+                                     .AddPolicy("PuedeEscribirDatos", politicas => politicas.RequireRole("admin", "escritura"));
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

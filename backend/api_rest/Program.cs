@@ -39,8 +39,8 @@ builder.Services.AddAuthentication()
 
 
 builder.Services.AddAuthorization(opciones =>{
-  opciones.AddPolicy("PuedeLeerDatos", politicas => politicas.RequireRole("admin, lectura"));
-  opciones.AddPolicy("PuedeEscribirDatos", politicas => politicas.RequireRole("admin, escritura"));
+  opciones.AddPolicy("PuedeLeerDatos", politicas => politicas.RequireRole("admin", "lectura"));
+  opciones.AddPolicy("PuedeEscribirDatos", politicas => politicas.RequireRole("admin", "escritura"));
 
 
 });

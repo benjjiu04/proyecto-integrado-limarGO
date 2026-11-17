@@ -92,10 +92,6 @@ public class ClientesController : Controller {
   }
 
 
-  [HttpPatch]
-  public Task<IActionResult> PatchCliente() {
-
-  }
  
 
 }

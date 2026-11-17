@@ -1,5 +1,6 @@
 package benjaminv_isabel.app.proyectolimargo.peticionhttp
 
+import benjaminv_isabel.app.proyectolimargo.GlobalinitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Headers
@@ -13,8 +14,7 @@ class PeticionHttp(
     val headers: List<Pair<String, String>>? = null
 ) {
 
-  var cliente =
-    OkHttpClient.Builder()
+  var cliente = GlobalinitClient.init.newBuilder()
       .callTimeout(timeOutSegundos, TimeUnit.SECONDS)
       .connectTimeout(timeOutSegundos, TimeUnit.SECONDS)
       .readTimeout(timeOutSegundos, TimeUnit.SECONDS)

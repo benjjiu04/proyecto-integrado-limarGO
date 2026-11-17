@@ -33,20 +33,12 @@ builder.Services.AddAuthentication(opciones =>{
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"]
-                        ?? Environment.GetEnvironmentVariable("Jwt__Issuer")
-                        ?? throw new InvalidOperationException("El issuer no está."),
-
-        ValidAudience = builder.Configuration["Jwt:Audience"]
-                          ?? Environment.GetEnvironmentVariable("Jwt__Audience")
-                          ?? throw new InvalidOperationException("La audiencia no está."),
-
+        // Lee de manera segura de la configuración (que en Azure toma los valores de Jwt__Issuer, etc.)
+        ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("Falta el emisor"),
+        ValidAudience = builder.Configuration["Jwt:Audience"] ?? throw new InvalidOperationException("Falta la audiencia"),
         IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(
-                    builder.Configuration["Jwt:Key"]
-                    ?? Environment.GetEnvironmentVariable("Jwt__Key")
-                    ?? throw new InvalidOperationException("El jwt key no está.")
-                ))
+            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Falta la llave"))
+        )
 
 
       };

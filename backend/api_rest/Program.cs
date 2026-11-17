@@ -33,8 +33,8 @@ builder.Services.AddAuthentication(opciones =>{
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidAudiences = builder.Configuration.GetSection("Jwt:ValidAudiences").Get<string[]>(),
-        ValidIssuers = builder.Configuration.GetSection("Jwt:ValidIssuers").Get<string[]>(),
+        ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("El issuer no está."),
+        ValidAudience = builder.Configuration["Jwt:Audience"] ?? throw new InvalidOperationException("La audiencia no está."),
         IssuerSigningKey = new SymmetricSecurityKey(
               Encoding.UTF8.GetBytes(
                   builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("el jwt key no está.")

@@ -1,6 +1,7 @@
 package benjaminv_isabel.app.proyectolimargo.vistas
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,11 +20,19 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import benjaminv_isabel.app.proyectolimargo.ViewModelClientes
 import benjaminv_isabel.app.proyectolimargo.ViewModelConductores
@@ -54,7 +64,31 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.parseOrNull
 import kotlinx.datetime.todayIn
 import java.math.BigDecimal
+import java.util.Calendar
 import kotlin.time.Clock
+
+// ---------- listas de opciones (editelas a gusto) ----------
+
+private val FRECUENCIAS_CLIENTE = listOf("Frecuente", "Ocasional", "Nuevo")
+private val ESTADOS_VEHICULO = listOf("Disponible", "En viaje", "En mantención", "Fuera de servicio")
+private val METODOS_PAGO = listOf("Efectivo", "Transferencia", "Tarjeta de débito", "Tarjeta de crédito")
+private val ESTADOS_PAGO = listOf("Pendiente", "Pagado")
+
+// ---------- valores automaticos ----------
+
+fun fechaDeHoy(): String = Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()
+
+fun horaActual(): String {
+    val ahora = Calendar.getInstance()
+    return "%02d:%02d:00".format(ahora.get(Calendar.HOUR_OF_DAY), ahora.get(Calendar.MINUTE))
+}
+
+// Las opciones que representan un registro se escriben "#12 texto"; de ahi se saca el id.
+fun String.idOpcion(): Int? =
+    if (startsWith("#")) removePrefix("#").substringBefore(" ").toIntOrNull() else null
+
+fun idDeOpcion(valor: String, nombre: String): Int =
+    valor.idOpcion() ?: throw IllegalArgumentException("Primero registre un $nombre.")
 
 // ---------- componentes visuales reutilizables ----------
 
@@ -143,9 +177,181 @@ fun Aviso(texto: String) {
     }
 }
 
-// ---------- ayudas para leer y validar el formulario ----------
+// ---------- campos para elegir en vez de escribir ----------
 
-class CampoForm(val clave: String, val etiqueta: String, val ejemplo: String = "")
+/** Menu desplegable: se toca y se elige una opcion. */
+@Composable
+fun CampoOpciones(
+    valor: String,
+    alElegir: (String) -> Unit,
+    etiqueta: String,
+    opciones: List<String>
+) {
+    var expandido by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = valor,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(etiqueta) },
+            placeholder = { if (opciones.isEmpty()) Text("No hay opciones registradas") },
+            trailingIcon = { Text("▼", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        //capa transparente que recibe el toque y abre el menu.
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable(enabled = opciones.isNotEmpty()) { expandido = true }
+        )
+
+        DropdownMenu(expanded = expandido, onDismissRequest = { expandido = false }) {
+            opciones.forEach { opcion ->
+                DropdownMenuItem(
+                    text = { Text(opcion) },
+                    onClick = {
+                        alElegir(opcion)
+                        expandido = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+/** Fecha con calendario. El valor se guarda como "AAAA-MM-DD". */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CampoFecha(valor: String, alCambiar: (String) -> Unit, etiqueta: String) {
+    var abierto by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = valor,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(etiqueta) },
+            trailingIcon = { Text("📅") },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable { abierto = true }
+        )
+    }
+
+    if (abierto) {
+        val inicial = LocalDate.parseOrNull(valor)?.let { it.toEpochDays().toLong() * 86_400_000L }
+        val estado = rememberDatePickerState(initialSelectedDateMillis = inicial)
+
+        DatePickerDialog(
+            onDismissRequest = { abierto = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    estado.selectedDateMillis?.let { milis ->
+                        alCambiar(LocalDate.fromEpochDays((milis / 86_400_000L).toInt()).toString())
+                    }
+                    abierto = false
+                }) { Text("Aceptar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { abierto = false }) { Text("Cancelar") }
+            }
+        ) {
+            DatePicker(state = estado)
+        }
+    }
+}
+
+/** Hora con reloj. El valor se guarda como "HH:MM:SS". */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CampoHora(valor: String, alCambiar: (String) -> Unit, etiqueta: String) {
+    var abierto by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = valor,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(etiqueta) },
+            trailingIcon = { Text("🕒") },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable { abierto = true }
+        )
+    }
+
+    if (abierto) {
+        val partes = valor.split(":")
+        val estado = rememberTimePickerState(
+            initialHour = partes.getOrNull(0)?.toIntOrNull() ?: 12,
+            initialMinute = partes.getOrNull(1)?.toIntOrNull() ?: 0,
+            is24Hour = true
+        )
+
+        AlertDialog(
+            onDismissRequest = { abierto = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    alCambiar("%02d:%02d:00".format(estado.hour, estado.minute))
+                    abierto = false
+                }) { Text("Aceptar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { abierto = false }) { Text("Cancelar") }
+            },
+            text = {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TimePicker(state = estado)
+                }
+            }
+        )
+    }
+}
+
+// ---------- definicion de los campos del formulario ----------
+
+enum class TipoCampo { TEXTO, OPCIONES, FECHA, HORA }
+
+class CampoForm(
+    val clave: String,
+    val etiqueta: String,
+    val ejemplo: String = "",
+    val tipo: TipoCampo = TipoCampo.TEXTO,
+    val opciones: List<String>? = null
+) {
+    /** Valor que trae el campo antes de que el usuario toque algo. */
+    fun valorInicial(): String = when (tipo) {
+        TipoCampo.TEXTO -> ""
+        TipoCampo.OPCIONES -> opciones?.firstOrNull() ?: ""
+        TipoCampo.FECHA -> fechaDeHoy()
+        TipoCampo.HORA -> horaActual()
+    }
+}
+
+fun campoOpciones(clave: String, etiqueta: String, opciones: List<String>) =
+    CampoForm(clave, etiqueta, tipo = TipoCampo.OPCIONES, opciones = opciones)
+
+fun campoFecha(clave: String, etiqueta: String) =
+    CampoForm(clave, etiqueta, tipo = TipoCampo.FECHA)
+
+fun campoHora(clave: String, etiqueta: String) =
+    CampoForm(clave, etiqueta, tipo = TipoCampo.HORA)
+
+// ---------- ayudas para leer y validar el formulario ----------
 
 fun Map<String, String>.texto(clave: String, nombre: String): String {
     val valor = (this[clave] ?: "").trim()
@@ -214,12 +420,15 @@ fun <T : Any> PantallaCrud(
             item {
                 TarjetaFormulario("Nuevo registro") {
                     campos.forEach { campo ->
-                        CampoTexto(
-                            valor = valores[campo.clave] ?: "",
-                            alCambiar = { valores[campo.clave] = it },
-                            etiqueta = campo.etiqueta,
-                            ejemplo = campo.ejemplo
-                        )
+                        val valor = valores[campo.clave] ?: campo.valorInicial()
+                        val cambiar: (String) -> Unit = { valores[campo.clave] = it }
+
+                        when (campo.tipo) {
+                            TipoCampo.TEXTO -> CampoTexto(valor, cambiar, campo.etiqueta, campo.ejemplo)
+                            TipoCampo.OPCIONES -> CampoOpciones(valor, cambiar, campo.etiqueta, campo.opciones ?: emptyList())
+                            TipoCampo.FECHA -> CampoFecha(valor, cambiar, campo.etiqueta)
+                            TipoCampo.HORA -> CampoHora(valor, cambiar, campo.etiqueta)
+                        }
                     }
 
                     if (errorForm.isNotEmpty()) {
@@ -228,7 +437,9 @@ fun <T : Any> PantallaCrud(
 
                     BotonPrincipal("Guardar", habilitado = !vm.cargando) {
                         try {
-                            val nuevo = construir(valores.toMap())
+                            //se juntan los valores elegidos con los que traen los campos por defecto.
+                            val datos = campos.associate { it.clave to (valores[it.clave] ?: it.valorInicial()) }
+                            val nuevo = construir(datos)
                             errorForm = ""
                             vm.crear(nuevo) { valores.clear() }
                         } catch (err: IllegalArgumentException) {
@@ -344,7 +555,7 @@ fun VistaClientes(modifier: Modifier = Modifier, vm: ViewModelClientes = viewMod
             CampoForm("nombre", "Nombre"),
             CampoForm("telefono", "Teléfono", "EJ: +56912345678"),
             CampoForm("direccion", "Dirección"),
-            CampoForm("frecuencia", "Frecuencia", "EJ: Frecuente")
+            campoOpciones("frecuencia", "Frecuencia", FRECUENCIAS_CLIENTE)
         ),
         construir = { v ->
             Clientes(
@@ -352,7 +563,7 @@ fun VistaClientes(modifier: Modifier = Modifier, vm: ViewModelClientes = viewMod
                 telefono = v.texto("telefono", "Teléfono"),
                 direccion = v.texto("direccion", "Dirección"),
                 frecuencia = v.texto("frecuencia", "Frecuencia"),
-                fechaRegistro = "${Clock.System.todayIn(TimeZone.currentSystemDefault())}T00:00:00"
+                fechaRegistro = "${fechaDeHoy()}T00:00:00"
             )
         },
         resumen = { it.nombre to "${it.telefono} · ${it.direccion} · ${it.frecuencia}" },
@@ -398,7 +609,7 @@ fun VistaVehiculos(modifier: Modifier = Modifier, vm: ViewModelVehiculos = viewM
             CampoForm("anio", "Año", "EJ: 2020"),
             CampoForm("patente", "Patente", "EJ: ABCD12"),
             CampoForm("kmActual", "Kilómetros actuales", "EJ: 45000"),
-            CampoForm("estado", "Estado", "EJ: Disponible")
+            campoOpciones("estado", "Estado", ESTADOS_VEHICULO)
         ),
         construir = { v ->
             Vehiculos(
@@ -420,13 +631,23 @@ fun VistaVehiculos(modifier: Modifier = Modifier, vm: ViewModelVehiculos = viewM
 }
 
 @Composable
-fun VistaMantenciones(modifier: Modifier = Modifier, vm: ViewModelMantenciones = viewModel()) {
+fun VistaMantenciones(
+    modifier: Modifier = Modifier,
+    vm: ViewModelMantenciones = viewModel(),
+    vehiculos: ViewModelVehiculos = viewModel()
+) {
+    LaunchedEffect(Unit) { vehiculos.cargar() }
+
+    val opcionesVehiculo = vehiculos.items.map {
+        "#${it.id ?: 0} ${it.patente} · ${it.marca} ${it.modelo}"
+    }
+
     PantallaCrud(
         titulo = "Mantenciones",
         vm = vm,
         campos = listOf(
-            CampoForm("vehiculosId", "ID del vehículo", "EJ: 1"),
-            CampoForm("fecha", "Fecha", "EJ: 2026-11-14"),
+            campoOpciones("vehiculo", "Vehículo", opcionesVehiculo),
+            campoFecha("fecha", "Fecha de la mantención"),
             CampoForm("kmMantencion", "Kilómetros de la mantención", "EJ: 45000"),
             CampoForm("piezasCambiadas", "Piezas cambiadas", "EJ: Filtro de aceite"),
             CampoForm("observaciones", "Observaciones")
@@ -436,9 +657,9 @@ fun VistaMantenciones(modifier: Modifier = Modifier, vm: ViewModelMantenciones =
                 observaciones = (v["observaciones"] ?: "").trim(),
                 piezasCambiadas = v.texto("piezasCambiadas", "Piezas cambiadas"),
                 fecha = LocalDate.parseOrNull(v.texto("fecha", "Fecha"))
-                    ?: throw IllegalArgumentException("La fecha debe tener formato AAAA-MM-DD."),
+                    ?: throw IllegalArgumentException("Elija una fecha válida."),
                 kmMantencion = v.decimal("kmMantencion", "Kilómetros de la mantención"),
-                vehiculosId = v.entero("vehiculosId", "ID del vehículo")
+                vehiculosId = idDeOpcion(v["vehiculo"] ?: "", "vehículo")
             )
         },
         resumen = {
@@ -451,28 +672,35 @@ fun VistaMantenciones(modifier: Modifier = Modifier, vm: ViewModelMantenciones =
 }
 
 @Composable
-fun VistaPagos(modifier: Modifier = Modifier, vm: ViewModelPagos = viewModel()) {
+fun VistaPagos(
+    modifier: Modifier = Modifier,
+    vm: ViewModelPagos = viewModel(),
+    viajes: ViewModelViajes = viewModel()
+) {
+    LaunchedEffect(Unit) { viajes.cargar() }
+
+    val opcionesViaje = viajes.items.map {
+        "#${it.id ?: 0} ${it.destino} · ${it.fecha} · ${CalculoPago.formatear(it.costo)}"
+    }
+
     PantallaCrud(
         titulo = "Pagos",
         vm = vm,
         campos = listOf(
-            CampoForm("viajesId", "ID del viaje", "EJ: 1"),
+            campoOpciones("viaje", "Viaje", opcionesViaje),
             CampoForm("monto", "Monto", "EJ: 11250"),
-            CampoForm("fechaPago", "Fecha de pago (vacío = hoy)", "EJ: 2026-11-14"),
-            CampoForm("metodo", "Método de pago", "EJ: Efectivo"),
-            CampoForm("estado", "Estado", "EJ: Pagado")
+            campoFecha("fechaPago", "Fecha de pago"),
+            campoOpciones("metodo", "Método de pago", METODOS_PAGO),
+            campoOpciones("estado", "Estado del pago", ESTADOS_PAGO)
         ),
         construir = { v ->
-            val hoy = Clock.System.todayIn(TimeZone.currentSystemDefault())
-            val fechaTexto = (v["fechaPago"] ?: "").trim()
-
             Pagos(
-                fechaPago = if (fechaTexto.isEmpty()) hoy else LocalDate.parseOrNull(fechaTexto)
-                    ?: throw IllegalArgumentException("La fecha debe tener formato AAAA-MM-DD."),
-                viajesId = v.entero("viajesId", "ID del viaje"),
+                fechaPago = LocalDate.parseOrNull(v.texto("fechaPago", "Fecha de pago"))
+                    ?: throw IllegalArgumentException("Elija una fecha válida."),
+                viajesId = idDeOpcion(v["viaje"] ?: "", "viaje"),
                 metodo = v.texto("metodo", "Método de pago"),
                 monto = v.entero("monto", "Monto"),
-                estado = v.texto("estado", "Estado")
+                estado = v.texto("estado", "Estado del pago")
             )
         },
         resumen = {

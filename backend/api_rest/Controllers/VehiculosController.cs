@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 
-[Authorize]
+
 [ApiController]
 [Route("[controller]")]
 public class VehiculosController : Controller {
@@ -21,7 +21,6 @@ public class VehiculosController : Controller {
 
   //metodo pare recibir una peticion GET junto con los filtros opcionales de estado, destino, etc.
   [HttpGet]
-  [Authorize(Policy = "PuedeLeerDatos")]
   public async Task<List<Vehiculos>> GetVehiculo(OpcionesQuery opcionQuery, int? año, string? modelo, string? patente) {
 
     var vehiculos = limarGo.Vehiculos;
@@ -78,7 +77,6 @@ public class VehiculosController : Controller {
 
 
   [HttpPost]
-  [Authorize(Policy = "PuedeEscribirDatos")]
   public async Task<ActionResult<Vehiculos>> PostVehiculo(Vehiculos vehiculo) {
 
     //validaciones antes de poder recibir la petición.
@@ -99,7 +97,6 @@ public class VehiculosController : Controller {
 
   //se utiliza el metodo GetViaje para obtener el viaje segun el id, y luego eliminarlo con la instancia de limarGoContext.
   [HttpDelete("{id:int}")]
-  [Authorize(Roles = "admin")]
   public async Task<IActionResult?> DeleteVehiculo(int id) {
 
     Vehiculos? vehiculo = await limarGo.Vehiculos.FindAsync(id);

@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 
 //solo el o los admins tendran acceso a la tabla de usuarios.
-[Authorize(Roles = "admin")]
 [ApiController]
 [Route("[controller]")]
 public class UsuariosController : Controller {

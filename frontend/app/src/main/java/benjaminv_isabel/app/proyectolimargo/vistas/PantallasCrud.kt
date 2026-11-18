@@ -25,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,11 +40,15 @@ import benjaminv_isabel.app.proyectolimargo.ViewModelClientes
 import benjaminv_isabel.app.proyectolimargo.ViewModelConductores
 import benjaminv_isabel.app.proyectolimargo.ViewModelCrud
 import benjaminv_isabel.app.proyectolimargo.ViewModelMantenciones
+import benjaminv_isabel.app.proyectolimargo.ViewModelPagos
 import benjaminv_isabel.app.proyectolimargo.ViewModelVehiculos
+import benjaminv_isabel.app.proyectolimargo.ViewModelViajes
 import benjaminv_isabel.app.proyectolimargo.serializador.Clientes
 import benjaminv_isabel.app.proyectolimargo.serializador.Conductores
 import benjaminv_isabel.app.proyectolimargo.serializador.Mantenciones
+import benjaminv_isabel.app.proyectolimargo.serializador.Pagos
 import benjaminv_isabel.app.proyectolimargo.serializador.Vehiculos
+import benjaminv_isabel.app.proyectolimargo.utilidades.CalculoPago
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.parseOrNull
@@ -55,10 +60,17 @@ import kotlin.time.Clock
 
 @Composable
 fun Encabezado(titulo: String, subtitulo: String) {
-
-    Column(modifier = Modifier.padding(top = 20.dp, bottom = 4.dp)) {
-        Text(titulo, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-        Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(titulo, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
+            Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimary)
+        }
     }
 }
 
@@ -155,7 +167,7 @@ fun Map<String, String>.entero(clave: String, nombre: String): Int {
     return numero
 }
 
-// ---------- pantalla generica: formulario + lista + eliminar ----------
+// ---------- pantalla generica: (boton registrar) + formulario + buscador + lista ----------
 
 @Composable
 fun <T : Any> PantallaCrud(
@@ -164,42 +176,64 @@ fun <T : Any> PantallaCrud(
     campos: List<CampoForm>,
     construir: (Map<String, String>) -> T,
     resumen: (T) -> Pair<String, String>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    buscarPor: ((T) -> String)? = null,
+    textoBusqueda: String = "Buscar...",
+    alRegistrar: (() -> Unit)? = null,
+    textoRegistrar: String = "Registrar nuevo >"
 ) {
     val valores = remember { mutableStateMapOf<String, String>() }
     var errorForm by remember { mutableStateOf("") }
     var porBorrar by remember { mutableStateOf<T?>(null) }
+    var busqueda by remember { mutableStateOf("") }
+
+    //cada vez que se entra a la pantalla se vuelve a pedir la lista a la API.
+    LaunchedEffect(Unit) { vm.cargar() }
+
+    val filtro = busqueda.trim()
+    val visibles = if (buscarPor != null && filtro.isNotEmpty()) {
+        vm.items.filter { buscarPor(it).contains(filtro, ignoreCase = true) }
+    } else {
+        vm.items
+    }
 
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { Encabezado(titulo, "${vm.items.size} registros") }
+        item { Encabezado(titulo, "${visibles.size} registros") }
 
-        item {
-            TarjetaFormulario("Nuevo registro") {
-                campos.forEach { campo ->
-                    CampoTexto(
-                        valor = valores[campo.clave] ?: "",
-                        alCambiar = { valores[campo.clave] = it },
-                        etiqueta = campo.etiqueta,
-                        ejemplo = campo.ejemplo
-                    )
-                }
+        //boton que lleva a otro formulario (se usa en la lista de viajes).
+        if (alRegistrar != null) {
+            item { BotonPrincipal(textoRegistrar) { alRegistrar() } }
+        }
 
-                if (errorForm.isNotEmpty()) {
-                    Text(errorForm, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                }
+        //formulario de registro (si la pantalla lo tiene).
+        if (campos.isNotEmpty()) {
+            item {
+                TarjetaFormulario("Nuevo registro") {
+                    campos.forEach { campo ->
+                        CampoTexto(
+                            valor = valores[campo.clave] ?: "",
+                            alCambiar = { valores[campo.clave] = it },
+                            etiqueta = campo.etiqueta,
+                            ejemplo = campo.ejemplo
+                        )
+                    }
 
-                BotonPrincipal("Guardar", habilitado = !vm.cargando) {
-                    try {
-                        val nuevo = construir(valores.toMap())
-                        errorForm = ""
-                        vm.crear(nuevo) { valores.clear() }
+                    if (errorForm.isNotEmpty()) {
+                        Text(errorForm, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    }
 
-                    } catch (err: IllegalArgumentException) {
-                        errorForm = err.message ?: "Revise los datos."
+                    BotonPrincipal("Guardar", habilitado = !vm.cargando) {
+                        try {
+                            val nuevo = construir(valores.toMap())
+                            errorForm = ""
+                            vm.crear(nuevo) { valores.clear() }
+                        } catch (err: IllegalArgumentException) {
+                            errorForm = err.message ?: "Revise los datos."
+                        }
                     }
                 }
             }
@@ -219,17 +253,22 @@ fun <T : Any> PantallaCrud(
             )
         }
 
-        if (!vm.cargando && vm.items.isEmpty()) {
+        //buscador (equivale a la caja "Buscar ... Go" de la web).
+        if (buscarPor != null) {
+            item { CampoTexto(busqueda, { busqueda = it }, textoBusqueda) }
+        }
+
+        if (!vm.cargando && visibles.isEmpty()) {
             item {
                 Text(
-                    text = "Todavía no hay registros.",
+                    text = if (filtro.isNotEmpty()) "No hay resultados para la búsqueda." else "Todavía no hay registros.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        items(vm.items) { registro ->
+        items(visibles) { registro ->
             val (principal, detalle) = resumen(registro)
 
             Card(
@@ -294,7 +333,7 @@ fun <T : Any> PantallaCrud(
     }
 }
 
-// ---------- las cuatro pantallas ----------
+// ---------- las pantallas ----------
 
 @Composable
 fun VistaClientes(modifier: Modifier = Modifier, vm: ViewModelClientes = viewModel()) {
@@ -317,6 +356,8 @@ fun VistaClientes(modifier: Modifier = Modifier, vm: ViewModelClientes = viewMod
             )
         },
         resumen = { it.nombre to "${it.telefono} · ${it.direccion} · ${it.frecuencia}" },
+        buscarPor = { it.nombre },
+        textoBusqueda = "Buscar cliente por nombre...",
         modifier = modifier
     )
 }
@@ -340,6 +381,8 @@ fun VistaConductores(modifier: Modifier = Modifier, vm: ViewModelConductores = v
             )
         },
         resumen = { it.nombre to "${it.rut} · ${it.telefono} · ${if (it.activo) "Activo" else "Inactivo"}" },
+        buscarPor = { it.nombre },
+        textoBusqueda = "Buscar conductor por nombre...",
         modifier = modifier
     )
 }
@@ -370,6 +413,8 @@ fun VistaVehiculos(modifier: Modifier = Modifier, vm: ViewModelVehiculos = viewM
         resumen = {
             "${it.marca} ${it.modelo} (${it.anio})" to "${it.patente} · ${it.kmActual} km · ${it.estado}"
         },
+        buscarPor = { it.patente },
+        textoBusqueda = "Buscar vehículo por patente...",
         modifier = modifier
     )
 }
@@ -399,6 +444,68 @@ fun VistaMantenciones(modifier: Modifier = Modifier, vm: ViewModelMantenciones =
         resumen = {
             "Vehículo ${it.vehiculosId} · ${it.fecha}" to "${it.kmMantencion} km · ${it.piezasCambiadas}"
         },
+        buscarPor = { it.vehiculosId.toString() },
+        textoBusqueda = "Buscar mantención por ID de vehículo...",
+        modifier = modifier
+    )
+}
+
+@Composable
+fun VistaPagos(modifier: Modifier = Modifier, vm: ViewModelPagos = viewModel()) {
+    PantallaCrud(
+        titulo = "Pagos",
+        vm = vm,
+        campos = listOf(
+            CampoForm("viajesId", "ID del viaje", "EJ: 1"),
+            CampoForm("monto", "Monto", "EJ: 11250"),
+            CampoForm("fechaPago", "Fecha de pago (vacío = hoy)", "EJ: 2026-11-14"),
+            CampoForm("metodo", "Método de pago", "EJ: Efectivo"),
+            CampoForm("estado", "Estado", "EJ: Pagado")
+        ),
+        construir = { v ->
+            val hoy = Clock.System.todayIn(TimeZone.currentSystemDefault())
+            val fechaTexto = (v["fechaPago"] ?: "").trim()
+
+            Pagos(
+                fechaPago = if (fechaTexto.isEmpty()) hoy else LocalDate.parseOrNull(fechaTexto)
+                    ?: throw IllegalArgumentException("La fecha debe tener formato AAAA-MM-DD."),
+                viajesId = v.entero("viajesId", "ID del viaje"),
+                metodo = v.texto("metodo", "Método de pago"),
+                monto = v.entero("monto", "Monto"),
+                estado = v.texto("estado", "Estado")
+            )
+        },
+        resumen = {
+            "Viaje ${it.viajesId} · ${CalculoPago.formatear(BigDecimal(it.monto))}" to
+                    "${it.metodo} · ${it.fechaPago} · ${it.estado ?: "-"}"
+        },
+        buscarPor = { it.viajesId.toString() },
+        textoBusqueda = "Buscar pago por ID de viaje...",
+        modifier = modifier
+    )
+}
+
+/** Lista de viajes (como la tabla de la web). El boton "Registrar viaje" abre el formulario. */
+@Composable
+fun ListaViajes(
+    alRegistrar: () -> Unit,
+    modifier: Modifier = Modifier,
+    vm: ViewModelViajes = viewModel()
+) {
+    PantallaCrud(
+        titulo = "Viajes",
+        vm = vm,
+        campos = emptyList(),
+        construir = { throw IllegalStateException("Los viajes se registran desde el formulario.") },
+        resumen = {
+            "${it.destino} · ${it.fecha}" to
+                    "Cliente ${it.clientesId} · Conductor ${it.conductoresId} · Vehículo ${it.vehiculosId}\n" +
+                    "${it.hora} · ${it.kmIda} + ${it.kmVuelta} km · ${CalculoPago.formatear(it.costo)} · ${it.estado ?: "-"}"
+        },
+        buscarPor = { it.destino },
+        textoBusqueda = "Buscar viaje por destino...",
+        alRegistrar = alRegistrar,
+        textoRegistrar = "Registrar viaje >",
         modifier = modifier
     )
 }

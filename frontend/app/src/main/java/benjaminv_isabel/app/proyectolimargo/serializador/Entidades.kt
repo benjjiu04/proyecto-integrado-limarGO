@@ -46,3 +46,12 @@ data class Mantenciones(
     val vehiculosId: Int,
     val id: Int? = null
 )
+@Serializable
+data class Pagos(
+    val fechaPago: LocalDate,
+    val viajesId: Int,
+    val metodo: String,
+    val monto: Int,
+    val estado: String? = null,
+    val id: Int? = null
+)

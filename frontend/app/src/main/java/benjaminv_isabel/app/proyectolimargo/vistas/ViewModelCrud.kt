@@ -1,6 +1,5 @@
 package benjaminv_isabel.app.proyectolimargo
 
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,7 +9,9 @@ import benjaminv_isabel.app.proyectolimargo.peticionhttp.RespuestaHttp
 import benjaminv_isabel.app.proyectolimargo.serializador.Clientes
 import benjaminv_isabel.app.proyectolimargo.serializador.Conductores
 import benjaminv_isabel.app.proyectolimargo.serializador.Mantenciones
+import benjaminv_isabel.app.proyectolimargo.serializador.Pagos
 import benjaminv_isabel.app.proyectolimargo.serializador.Vehiculos
+import benjaminv_isabel.app.proyectolimargo.serializador.Viajes
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
@@ -18,7 +19,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * ruta: parte de la url despues de la base ("clientes", "vehiculos"...).
- * borrarPorQuery: Clientes y Conductores borran con "?id=5"; Vehiculos y Mantenciones con "/5".
+ * borrarPorQuery: Clientes y Conductores borran con "?id=5"; el resto con "/5".
  */
 abstract class ViewModelCrud<T : Any>(
     private val ruta: String,
@@ -36,32 +37,25 @@ abstract class ViewModelCrud<T : Any>(
     var mensaje by mutableStateOf<String?>(null)
         private set
 
-    init {
-        cargar()
-    }
-
     private fun textoError(respuesta: RespuestaHttp): String =
         respuesta.respuestaBody.ifBlank {
-            return respuesta.estatusPeticion.mensaje ?: "La API rechazó la operación (puede que el registro esté en uso)."
+            respuesta.estatusPeticion.mensaje ?: "La API rechazó la operación (puede que el registro esté en uso)."
         }
 
+    //las pantallas llaman a cargar() cada vez que se abren (LaunchedEffect).
     fun cargar() {
         viewModelScope.launch {
             cargando = true
             try {
-              Log.e("info_api", "1. Antes de llamar a peticion")
-              val respuesta = ApiClient.peticion(ruta).get()
+                val respuesta = ApiClient.peticion(ruta).get()
 
-              if (respuesta is RespuestaHttp.Success) {
+                if (respuesta is RespuestaHttp.Success) {
                     items = json.decodeFromString(ListSerializer(serializador), respuesta.respuestaBody)
-
-              } else {
+                } else {
                     mensaje = textoError(respuesta)
                 }
-
             } catch (err: Exception) {
                 mensaje = err.message
-
             } finally {
                 cargando = false
             }
@@ -77,9 +71,8 @@ abstract class ViewModelCrud<T : Any>(
                 val respuesta = ApiClient.peticion(ruta).post(cuerpo)
 
                 if (respuesta is RespuestaHttp.Success) {
-                  mensaje = "Guardado correctamente."
-                  alExito()
-
+                    mensaje = "Guardado correctamente."
+                    alExito()
                 } else {
                     mensaje = textoError(respuesta)
                 }
@@ -119,3 +112,5 @@ class ViewModelClientes : ViewModelCrud<Clientes>("clientes", Clientes.serialize
 class ViewModelConductores : ViewModelCrud<Conductores>("conductores", Conductores.serializer(), { it.id }, true)
 class ViewModelVehiculos : ViewModelCrud<Vehiculos>("vehiculos", Vehiculos.serializer(), { it.id })
 class ViewModelMantenciones : ViewModelCrud<Mantenciones>("mantenciones", Mantenciones.serializer(), { it.id })
+class ViewModelViajes : ViewModelCrud<Viajes>("viajes", Viajes.serializer(), { it.id })
+class ViewModelPagos : ViewModelCrud<Pagos>("pagos", Pagos.serializer(), { it.id })

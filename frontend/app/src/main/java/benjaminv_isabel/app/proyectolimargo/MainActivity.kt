@@ -31,8 +31,8 @@ import benjaminv_isabel.app.proyectolimargo.vistas.VistaPagos
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaVehiculos
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaViajes
 
-//0 = inicio, 1 = lista de viajes, 2 = clientes, 3 = conductores, 4 = vehiculos,
-//5 = mantenciones, 6 = pagos, 7 = formulario para registrar un viaje.
+// Pantallas: 0 = inicio, 1 = lista de viajes, 2 = clientes, 3 = conductores,
+// 4 = vehiculos, 5 = mantenciones, 6 = pagos, 7 = formulario para registrar un viaje.
 private const val FORM_VIAJE = 7
 
 private fun acentoDe(pantalla: Int): Color = when (pantalla) {
@@ -51,9 +51,9 @@ class MainActivity : ComponentActivity() {
     setContent {
       ProyectoLimarGOTheme {
 
-        var pantalla by rememberSaveable { mutableIntStateOf(0) ,}
+        var pantalla by rememberSaveable { mutableIntStateOf(0) }
 
-        //el boton atras sube un nivel: del formulario a la lista, y de cualquier pantalla al inicio.
+        // El boton atras sube un nivel: del formulario a la lista, y de cualquier pantalla al inicio.
         BackHandler(enabled = pantalla != 0) {
           pantalla = if (pantalla == FORM_VIAJE) 1 else 0
         }

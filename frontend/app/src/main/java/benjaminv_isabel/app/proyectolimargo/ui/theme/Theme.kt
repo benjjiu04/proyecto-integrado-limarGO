@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+//false = siempre tema claro (mas luminoso). true = sigue el modo claro/oscuro del celular.
+const val SEGUIR_TEMA_DEL_CELULAR = false
+
 private val DarkColorScheme = darkColorScheme(
   primary = Color(0xFFC080FF),
   onPrimary = Color(0xFF2A0A4D),
@@ -28,20 +31,20 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-  primary = Color(0xFF663399),
+  primary = Color(0xFF5B2EA6),
   onPrimary = Color.White,
-  primaryContainer = Color(0xFFEADDFF),
-  onPrimaryContainer = Color(0xFF2A0A4D),
+  primaryContainer = Color(0xFFE9DDFF),
+  onPrimaryContainer = Color(0xFF22005D),
   secondary = Color(0xFF5D3FD3),
-  secondaryContainer = Color(0xFFEADDFF),
-  onSecondaryContainer = Color(0xFF2A0A4D),
-  background = Color(0xFFF7F3FB),
-  onBackground = Color(0xFF1D1B20),
+  secondaryContainer = Color(0xFFE9DDFF),
+  onSecondaryContainer = Color(0xFF22005D),
+  background = Color(0xFFF2F3FA),
+  onBackground = Color(0xFF1B1B2F),
   surface = Color.White,
-  onSurface = Color(0xFF1D1B20),
-  surfaceVariant = Color(0xFFEFE8F7),
-  onSurfaceVariant = Color(0xFF49454F),
-  outline = Color(0xFF7A757F)
+  onSurface = Color(0xFF1B1B2F),
+  surfaceVariant = Color(0xFFE6E8F4),
+  onSurfaceVariant = Color(0xFF4A4A63),
+  outline = Color(0xFF8C8CA6)
 )
 
 private val Formas = Shapes(
@@ -52,7 +55,7 @@ private val Formas = Shapes(
 
 @Composable
 fun ProyectoLimarGOTheme(
-  darkTheme: Boolean = isSystemInDarkTheme(),
+  darkTheme: Boolean = SEGUIR_TEMA_DEL_CELULAR && isSystemInDarkTheme(),
   content: @Composable () -> Unit
 ) {
   MaterialTheme(

@@ -37,10 +37,17 @@ abstract class ViewModelCrud<T : Any>(
     var mensaje by mutableStateOf<String?>(null)
         private set
 
-    private fun textoError(respuesta: RespuestaHttp): String =
-        respuesta.respuestaBody.ifBlank {
+    private fun textoError(respuesta: RespuestaHttp): String {
+        val base = respuesta.respuestaBody.ifBlank {
             respuesta.estatusPeticion.mensaje ?: "La API rechazó la operación (puede que el registro esté en uso)."
         }
+
+        if (respuesta.estatusPeticion.valor == 401) {
+            ApiClient.olvidarToken()
+            ApiClient.errorLogin?.let { return "$base\n$it" }
+        }
+        return base
+    }
 
     //las pantallas llaman a cargar() cada vez que se abren (LaunchedEffect).
     fun cargar() {

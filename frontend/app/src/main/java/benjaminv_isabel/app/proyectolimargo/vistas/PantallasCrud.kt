@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -25,9 +28,11 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -42,6 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,6 +82,12 @@ private val ESTADOS_VEHICULO = listOf("Disponible", "En viaje", "En mantención"
 private val METODOS_PAGO = listOf("Efectivo", "Transferencia", "Tarjeta de débito", "Tarjeta de crédito")
 private val ESTADOS_PAGO = listOf("Pendiente", "Pagado")
 
+//anios para el menu del vehiculo: desde el actual hacia atras hasta 1990.
+private fun anosDisponibles(): List<String> {
+    val actual = Clock.System.todayIn(TimeZone.currentSystemDefault()).year
+    return (actual downTo 1990).map { it.toString() }
+}
+
 // ---------- valores automaticos ----------
 
 fun fechaDeHoy(): String = Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()
@@ -83,6 +97,14 @@ fun horaActual(): String {
     return "%02d:%02d:00".format(ahora.get(Calendar.HOUR_OF_DAY), ahora.get(Calendar.MINUTE))
 }
 
+// "2026-11-17" -> "17/11/2026"
+fun String.fechaEnEspanol(): String {
+    val partes = split("-")
+    return if (partes.size == 3) "${partes[2]}/${partes[1]}/${partes[0]}" else this
+}
+
+fun LocalDate.enEspanol(): String = toString().fechaEnEspanol()
+
 // Las opciones que representan un registro se escriben "#12 texto"; de ahi se saca el id.
 fun String.idOpcion(): Int? =
     if (startsWith("#")) removePrefix("#").substringBefore(" ").toIntOrNull() else null
@@ -90,21 +112,42 @@ fun String.idOpcion(): Int? =
 fun idDeOpcion(valor: String, nombre: String): Int =
     valor.idOpcion() ?: throw IllegalArgumentException("Primero registre un $nombre.")
 
+// ---------- estilo ----------
+
+/** Fondo con degradado del color de la seccion (encabezados y tarjetas destacadas). */
+@Composable
+fun Modifier.fondoDegradado(): Modifier {
+    val primario = MaterialTheme.colorScheme.primary
+    return this.background(
+        Brush.horizontalGradient(listOf(primario, lerp(primario, Color.Black, 0.30f))),
+        MaterialTheme.shapes.large
+    )
+}
+
+@Composable
+private fun coloresCampo() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = MaterialTheme.colorScheme.primary,
+    unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+    focusedLabelColor = MaterialTheme.colorScheme.primary,
+    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    cursorColor = MaterialTheme.colorScheme.primary,
+    focusedContainerColor = MaterialTheme.colorScheme.surface,
+    unfocusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+)
+
 // ---------- componentes visuales reutilizables ----------
 
 @Composable
 fun Encabezado(titulo: String, subtitulo: String) {
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
+            .fondoDegradado()
+            .padding(20.dp)
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(titulo, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
-            Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimary)
-        }
+        Text(titulo, style = MaterialTheme.typography.headlineMedium, color = Color.White)
+        Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
     }
 }
 
@@ -113,14 +156,20 @@ fun TarjetaFormulario(titulo: String, contenido: @Composable ColumnScope.() -> U
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(titulo, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = titulo,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
             contenido()
         }
     }
@@ -132,7 +181,8 @@ fun CampoTexto(
     alCambiar: (String) -> Unit,
     etiqueta: String,
     ejemplo: String = "",
-    error: String = ""
+    error: String = "",
+    modifier: Modifier = Modifier
 ) {
     OutlinedTextField(
         value = valor,
@@ -143,7 +193,8 @@ fun CampoTexto(
         supportingText = { if (error.isNotEmpty()) Text(error) },
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth()
+        colors = coloresCampo(),
+        modifier = modifier.fillMaxWidth()
     )
 }
 
@@ -153,9 +204,10 @@ fun BotonPrincipal(texto: String, habilitado: Boolean = true, alPresionar: () ->
         onClick = alPresionar,
         enabled = habilitado,
         shape = MaterialTheme.shapes.medium,
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(52.dp)
     ) {
         Text(texto, style = MaterialTheme.typography.labelLarge)
     }
@@ -172,33 +224,35 @@ fun Aviso(texto: String) {
             text = texto,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(12.dp)
+            modifier = Modifier.padding(14.dp)
         )
     }
 }
 
 // ---------- campos para elegir en vez de escribir ----------
 
-/** Menu desplegable: se toca y se elige una opcion. */
+/** Menu desplegable (con scroll si hay muchas opciones): se toca y se elige. */
 @Composable
 fun CampoOpciones(
     valor: String,
     alElegir: (String) -> Unit,
     etiqueta: String,
-    opciones: List<String>
+    opciones: List<String>,
+    modifier: Modifier = Modifier
 ) {
     var expandido by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = valor,
             onValueChange = {},
             readOnly = true,
             label = { Text(etiqueta) },
             placeholder = { if (opciones.isEmpty()) Text("No hay opciones registradas") },
-            trailingIcon = { Text("▼", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            trailingIcon = { Text("▼", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary) },
             singleLine = true,
             shape = MaterialTheme.shapes.medium,
+            colors = coloresCampo(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -226,18 +280,19 @@ fun CampoOpciones(
 /** Fecha con calendario. El valor se guarda como "AAAA-MM-DD". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CampoFecha(valor: String, alCambiar: (String) -> Unit, etiqueta: String) {
+fun CampoFecha(valor: String, alCambiar: (String) -> Unit, etiqueta: String, modifier: Modifier = Modifier) {
     var abierto by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
-            value = valor,
+            value = valor.fechaEnEspanol(),
             onValueChange = {},
             readOnly = true,
             label = { Text(etiqueta) },
             trailingIcon = { Text("📅") },
             singleLine = true,
             shape = MaterialTheme.shapes.medium,
+            colors = coloresCampo(),
             modifier = Modifier.fillMaxWidth()
         )
         Box(
@@ -273,10 +328,10 @@ fun CampoFecha(valor: String, alCambiar: (String) -> Unit, etiqueta: String) {
 /** Hora con reloj. El valor se guarda como "HH:MM:SS". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CampoHora(valor: String, alCambiar: (String) -> Unit, etiqueta: String) {
+fun CampoHora(valor: String, alCambiar: (String) -> Unit, etiqueta: String, modifier: Modifier = Modifier) {
     var abierto by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = valor,
             onValueChange = {},
@@ -285,6 +340,7 @@ fun CampoHora(valor: String, alCambiar: (String) -> Unit, etiqueta: String) {
             trailingIcon = { Text("🕒") },
             singleLine = true,
             shape = MaterialTheme.shapes.medium,
+            colors = coloresCampo(),
             modifier = Modifier.fillMaxWidth()
         )
         Box(
@@ -326,12 +382,14 @@ fun CampoHora(valor: String, alCambiar: (String) -> Unit, etiqueta: String) {
 
 enum class TipoCampo { TEXTO, OPCIONES, FECHA, HORA }
 
+/** mitad = true: el campo ocupa media fila (dos campos "mitad" seguidos van lado a lado). */
 class CampoForm(
     val clave: String,
     val etiqueta: String,
     val ejemplo: String = "",
     val tipo: TipoCampo = TipoCampo.TEXTO,
-    val opciones: List<String>? = null
+    val opciones: List<String>? = null,
+    val mitad: Boolean = false
 ) {
     /** Valor que trae el campo antes de que el usuario toque algo. */
     fun valorInicial(): String = when (tipo) {
@@ -342,14 +400,48 @@ class CampoForm(
     }
 }
 
-fun campoOpciones(clave: String, etiqueta: String, opciones: List<String>) =
-    CampoForm(clave, etiqueta, tipo = TipoCampo.OPCIONES, opciones = opciones)
+fun campoOpciones(clave: String, etiqueta: String, opciones: List<String>, mitad: Boolean = false) =
+    CampoForm(clave, etiqueta, tipo = TipoCampo.OPCIONES, opciones = opciones, mitad = mitad)
 
-fun campoFecha(clave: String, etiqueta: String) =
-    CampoForm(clave, etiqueta, tipo = TipoCampo.FECHA)
+fun campoFecha(clave: String, etiqueta: String, mitad: Boolean = false) =
+    CampoForm(clave, etiqueta, tipo = TipoCampo.FECHA, mitad = mitad)
 
-fun campoHora(clave: String, etiqueta: String) =
-    CampoForm(clave, etiqueta, tipo = TipoCampo.HORA)
+fun campoHora(clave: String, etiqueta: String, mitad: Boolean = false) =
+    CampoForm(clave, etiqueta, tipo = TipoCampo.HORA, mitad = mitad)
+
+/** Junta de a dos los campos "mitad" consecutivos para mostrarlos lado a lado. */
+fun agruparCampos(campos: List<CampoForm>): List<List<CampoForm>> {
+    val filas = mutableListOf<List<CampoForm>>()
+    var i = 0
+    while (i < campos.size) {
+        val actual = campos[i]
+        val siguiente = campos.getOrNull(i + 1)
+
+        if (actual.mitad && siguiente != null && siguiente.mitad) {
+            filas.add(listOf(actual, siguiente))
+            i += 2
+        } else {
+            filas.add(listOf(actual))
+            i += 1
+        }
+    }
+    return filas
+}
+
+@Composable
+private fun CampoDeFormulario(
+    campo: CampoForm,
+    valor: String,
+    cambiar: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (campo.tipo) {
+        TipoCampo.TEXTO -> CampoTexto(valor, cambiar, campo.etiqueta, campo.ejemplo, modifier = modifier)
+        TipoCampo.OPCIONES -> CampoOpciones(valor, cambiar, campo.etiqueta, campo.opciones ?: emptyList(), modifier)
+        TipoCampo.FECHA -> CampoFecha(valor, cambiar, campo.etiqueta, modifier)
+        TipoCampo.HORA -> CampoHora(valor, cambiar, campo.etiqueta, modifier)
+    }
+}
 
 // ---------- ayudas para leer y validar el formulario ----------
 
@@ -386,12 +478,16 @@ fun <T : Any> PantallaCrud(
     buscarPor: ((T) -> String)? = null,
     textoBusqueda: String = "Buscar...",
     alRegistrar: (() -> Unit)? = null,
-    textoRegistrar: String = "Registrar nuevo >"
+    textoRegistrar: String = "Registrar nuevo >",
+    extraFormulario: (@Composable ColumnScope.(Map<String, String>) -> Unit)? = null
 ) {
     val valores = remember { mutableStateMapOf<String, String>() }
     var errorForm by remember { mutableStateOf("") }
     var porBorrar by remember { mutableStateOf<T?>(null) }
     var busqueda by remember { mutableStateOf("") }
+
+    //valores actuales del formulario (lo elegido o el valor por defecto de cada campo).
+    val datosActuales = campos.associate { it.clave to (valores[it.clave] ?: it.valorInicial()) }
 
     //cada vez que se entra a la pantalla se vuelve a pedir la lista a la API.
     LaunchedEffect(Unit) { vm.cargar() }
@@ -406,7 +502,7 @@ fun <T : Any> PantallaCrud(
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item { Encabezado(titulo, "${visibles.size} registros") }
 
@@ -419,17 +515,32 @@ fun <T : Any> PantallaCrud(
         if (campos.isNotEmpty()) {
             item {
                 TarjetaFormulario("Nuevo registro") {
-                    campos.forEach { campo ->
-                        val valor = valores[campo.clave] ?: campo.valorInicial()
-                        val cambiar: (String) -> Unit = { valores[campo.clave] = it }
-
-                        when (campo.tipo) {
-                            TipoCampo.TEXTO -> CampoTexto(valor, cambiar, campo.etiqueta, campo.ejemplo)
-                            TipoCampo.OPCIONES -> CampoOpciones(valor, cambiar, campo.etiqueta, campo.opciones ?: emptyList())
-                            TipoCampo.FECHA -> CampoFecha(valor, cambiar, campo.etiqueta)
-                            TipoCampo.HORA -> CampoHora(valor, cambiar, campo.etiqueta)
+                    agruparCampos(campos).forEach { fila ->
+                        if (fila.size == 2) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                fila.forEach { campo ->
+                                    CampoDeFormulario(
+                                        campo = campo,
+                                        valor = valores[campo.clave] ?: campo.valorInicial(),
+                                        cambiar = { valores[campo.clave] = it },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        } else {
+                            val campo = fila[0]
+                            CampoDeFormulario(
+                                campo = campo,
+                                valor = valores[campo.clave] ?: campo.valorInicial(),
+                                cambiar = { valores[campo.clave] = it }
+                            )
                         }
                     }
+
+                    extraFormulario?.invoke(this, datosActuales)
 
                     if (errorForm.isNotEmpty()) {
                         Text(errorForm, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
@@ -460,6 +571,7 @@ fun <T : Any> PantallaCrud(
             Text(
                 text = "Registros",
                 style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
             )
         }
@@ -485,38 +597,58 @@ fun <T : Any> PantallaCrud(
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    //circulo con el id del registro.
+                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                    //franja de color a la izquierda.
                     Box(
                         modifier = Modifier
-                            .size(42.dp)
-                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "${vm.idDe(registro) ?: "-"}",
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                            .width(6.dp)
+                            .fillMaxHeight()
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(principal, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text(detalle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-
-                    TextButton(
-                        onClick = { porBorrar = registro },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Eliminar")
+                        //circulo con el id del registro.
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "${vm.idDe(registro) ?: "-"}",
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = principal,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = detalle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        TextButton(
+                            onClick = { porBorrar = registro },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        ) {
+                            Text("Eliminar")
+                        }
                     }
                 }
             }
@@ -553,9 +685,9 @@ fun VistaClientes(modifier: Modifier = Modifier, vm: ViewModelClientes = viewMod
         vm = vm,
         campos = listOf(
             CampoForm("nombre", "Nombre"),
-            CampoForm("telefono", "Teléfono", "EJ: +56912345678"),
-            CampoForm("direccion", "Dirección"),
-            campoOpciones("frecuencia", "Frecuencia", FRECUENCIAS_CLIENTE)
+            CampoForm("telefono", "Teléfono", "EJ: +56912345678", mitad = true),
+            campoOpciones("frecuencia", "Frecuencia", FRECUENCIAS_CLIENTE, mitad = true),
+            CampoForm("direccion", "Dirección")
         ),
         construir = { v ->
             Clientes(
@@ -580,8 +712,8 @@ fun VistaConductores(modifier: Modifier = Modifier, vm: ViewModelConductores = v
         vm = vm,
         campos = listOf(
             CampoForm("nombre", "Nombre"),
-            CampoForm("rut", "RUT", "EJ: 12345678-9"),
-            CampoForm("telefono", "Teléfono", "EJ: +56912345678")
+            CampoForm("rut", "RUT", "EJ: 12345678-9", mitad = true),
+            CampoForm("telefono", "Teléfono", "EJ: +56912345678", mitad = true)
         ),
         construir = { v ->
             Conductores(
@@ -604,12 +736,12 @@ fun VistaVehiculos(modifier: Modifier = Modifier, vm: ViewModelVehiculos = viewM
         titulo = "Vehículos",
         vm = vm,
         campos = listOf(
-            CampoForm("marca", "Marca"),
-            CampoForm("modelo", "Modelo"),
-            CampoForm("anio", "Año", "EJ: 2020"),
-            CampoForm("patente", "Patente", "EJ: ABCD12"),
-            CampoForm("kmActual", "Kilómetros actuales", "EJ: 45000"),
-            campoOpciones("estado", "Estado", ESTADOS_VEHICULO)
+            CampoForm("marca", "Marca", mitad = true),
+            CampoForm("modelo", "Modelo", mitad = true),
+            campoOpciones("anio", "Año", anosDisponibles(), mitad = true),
+            CampoForm("patente", "Patente", "EJ: ABCD12", mitad = true),
+            CampoForm("kmActual", "Km actuales", "EJ: 45000", mitad = true),
+            campoOpciones("estado", "Estado", ESTADOS_VEHICULO, mitad = true)
         ),
         construir = { v ->
             Vehiculos(
@@ -647,8 +779,8 @@ fun VistaMantenciones(
         vm = vm,
         campos = listOf(
             campoOpciones("vehiculo", "Vehículo", opcionesVehiculo),
-            campoFecha("fecha", "Fecha de la mantención"),
-            CampoForm("kmMantencion", "Kilómetros de la mantención", "EJ: 45000"),
+            campoFecha("fecha", "Fecha", mitad = true),
+            CampoForm("kmMantencion", "Km de la mantención", "EJ: 45000", mitad = true),
             CampoForm("piezasCambiadas", "Piezas cambiadas", "EJ: Filtro de aceite"),
             CampoForm("observaciones", "Observaciones")
         ),
@@ -663,7 +795,7 @@ fun VistaMantenciones(
             )
         },
         resumen = {
-            "Vehículo ${it.vehiculosId} · ${it.fecha}" to "${it.kmMantencion} km · ${it.piezasCambiadas}"
+            "Vehículo ${it.vehiculosId} · ${it.fecha.enEspanol()}" to "${it.kmMantencion} km · ${it.piezasCambiadas}"
         },
         buscarPor = { it.vehiculosId.toString() },
         textoBusqueda = "Buscar mantención por ID de vehículo...",
@@ -680,7 +812,7 @@ fun VistaPagos(
     LaunchedEffect(Unit) { viajes.cargar() }
 
     val opcionesViaje = viajes.items.map {
-        "#${it.id ?: 0} ${it.destino} · ${it.fecha} · ${CalculoPago.formatear(it.costo)}"
+        "#${it.id ?: 0} ${it.destino} · ${it.fecha.enEspanol()} · ${CalculoPago.formatear(it.costo)}"
     }
 
     PantallaCrud(
@@ -688,10 +820,10 @@ fun VistaPagos(
         vm = vm,
         campos = listOf(
             campoOpciones("viaje", "Viaje", opcionesViaje),
-            CampoForm("monto", "Monto", "EJ: 11250"),
-            campoFecha("fechaPago", "Fecha de pago"),
-            campoOpciones("metodo", "Método de pago", METODOS_PAGO),
-            campoOpciones("estado", "Estado del pago", ESTADOS_PAGO)
+            CampoForm("monto", "Monto", "EJ: 11250", mitad = true),
+            campoFecha("fechaPago", "Fecha de pago", mitad = true),
+            campoOpciones("metodo", "Método de pago", METODOS_PAGO, mitad = true),
+            campoOpciones("estado", "Estado del pago", ESTADOS_PAGO, mitad = true)
         ),
         construir = { v ->
             Pagos(
@@ -705,35 +837,10 @@ fun VistaPagos(
         },
         resumen = {
             "Viaje ${it.viajesId} · ${CalculoPago.formatear(BigDecimal(it.monto))}" to
-                    "${it.metodo} · ${it.fechaPago} · ${it.estado ?: "-"}"
+                    "${it.metodo} · ${it.fechaPago.enEspanol()} · ${it.estado ?: "-"}"
         },
         buscarPor = { it.viajesId.toString() },
         textoBusqueda = "Buscar pago por ID de viaje...",
-        modifier = modifier
-    )
-}
-
-/** Lista de viajes (como la tabla de la web). El boton "Registrar viaje" abre el formulario. */
-@Composable
-fun ListaViajes(
-    alRegistrar: () -> Unit,
-    modifier: Modifier = Modifier,
-    vm: ViewModelViajes = viewModel()
-) {
-    PantallaCrud(
-        titulo = "Viajes",
-        vm = vm,
-        campos = emptyList(),
-        construir = { throw IllegalStateException("Los viajes se registran desde el formulario.") },
-        resumen = {
-            "${it.destino} · ${it.fecha}" to
-                    "Cliente ${it.clientesId} · Conductor ${it.conductoresId} · Vehículo ${it.vehiculosId}\n" +
-                    "${it.hora} · ${it.kmIda} + ${it.kmVuelta} km · ${CalculoPago.formatear(it.costo)} · ${it.estado ?: "-"}"
-        },
-        buscarPor = { it.destino },
-        textoBusqueda = "Buscar viaje por destino...",
-        alRegistrar = alRegistrar,
-        textoRegistrar = "Registrar viaje >",
         modifier = modifier
     )
 }

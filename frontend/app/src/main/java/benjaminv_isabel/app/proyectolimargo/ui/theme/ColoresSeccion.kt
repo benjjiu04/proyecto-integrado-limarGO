@@ -1,28 +1,28 @@
 package benjaminv_isabel.app.proyectolimargo.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
 object ColoresSeccion {
-    val Viajes = Color(0xFF1E88E5)
-    val Clientes = Color(0xFF00897B)
-    val Conductores = Color(0xFFF57C00)
-    val Vehiculos = Color(0xFF43A047)
-    val Mantenciones = Color(0xFFD81B60)
-    val Pagos = Color(0xFF6D4C41)
+    val Viajes = Color(0xFF1565C0)
+    val Clientes = Color(0xFF00796B)
+    val Conductores = Color(0xFFEF6C00)
+    val Vehiculos = Color(0xFF2E7D32)
+    val Mantenciones = Color(0xFFC2185B)
+    val Pagos = Color(0xFF5D4037)
 }
 
 /** Cambia el color principal del tema solo para el contenido que va adentro. */
 @Composable
 fun SeccionTema(acento: Color, contenido: @Composable () -> Unit) {
-    val oscuro = isSystemInDarkTheme()
     val base = MaterialTheme.colorScheme
+    val oscuro = base.background.luminance() < 0.5f
 
     val primario = if (oscuro) lerp(acento, Color.White, 0.25f) else acento
-    val contenedor = if (oscuro) acento.copy(alpha = 0.35f) else acento.copy(alpha = 0.15f)
+    val contenedor = if (oscuro) acento.copy(alpha = 0.35f) else acento.copy(alpha = 0.14f)
     val sobreContenedor = if (oscuro) Color.White else lerp(acento, Color.Black, 0.45f)
 
     MaterialTheme(

@@ -2,6 +2,7 @@ package benjaminv_isabel.app.proyectolimargo
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,8 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import benjaminv_isabel.app.proyectolimargo.ui.theme.ColoresSeccion
 import benjaminv_isabel.app.proyectolimargo.ui.theme.ProyectoLimarGOTheme
+import benjaminv_isabel.app.proyectolimargo.ui.theme.SEGUIR_TEMA_DEL_CELULAR
 import benjaminv_isabel.app.proyectolimargo.ui.theme.SeccionTema
-import benjaminv_isabel.app.proyectolimargo.vistas.ListaViajes
 import benjaminv_isabel.app.proyectolimargo.vistas.PantallaInicio
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaClientes
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaConductores
@@ -31,12 +32,10 @@ import benjaminv_isabel.app.proyectolimargo.vistas.VistaPagos
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaVehiculos
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaViajes
 
-// Pantallas: 0 = inicio, 1 = lista de viajes, 2 = clientes, 3 = conductores,
-// 4 = vehiculos, 5 = mantenciones, 6 = pagos, 7 = formulario para registrar un viaje.
-private const val FORM_VIAJE = 7
-
+// Pantallas: 0 = inicio, 1 = viajes, 2 = clientes, 3 = conductores,
+// 4 = vehiculos, 5 = mantenciones, 6 = pagos.
 private fun acentoDe(pantalla: Int): Color = when (pantalla) {
-  1, FORM_VIAJE -> ColoresSeccion.Viajes
+  1 -> ColoresSeccion.Viajes
   2 -> ColoresSeccion.Clientes
   3 -> ColoresSeccion.Conductores
   4 -> ColoresSeccion.Vehiculos
@@ -47,16 +46,24 @@ private fun acentoDe(pantalla: Int): Color = when (pantalla) {
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge()
+
+    // Con el tema claro fijo, los iconos de la barra de estado deben ser oscuros.
+    if (SEGUIR_TEMA_DEL_CELULAR) {
+      enableEdgeToEdge()
+    } else {
+      enableEdgeToEdge(
+        statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+      )
+    }
+
     setContent {
       ProyectoLimarGOTheme {
 
         var pantalla by rememberSaveable { mutableIntStateOf(0) }
 
-        // El boton atras sube un nivel: del formulario a la lista, y de cualquier pantalla al inicio.
-        BackHandler(enabled = pantalla != 0) {
-          pantalla = if (pantalla == FORM_VIAJE) 1 else 0
-        }
+        // El boton atras del celular vuelve al inicio en vez de cerrar la app.
+        BackHandler(enabled = pantalla != 0) { pantalla = 0 }
 
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
           val contenido = Modifier
@@ -69,8 +76,8 @@ class MainActivity : ComponentActivity() {
           } else {
             SeccionTema(acentoDe(pantalla)) {
               Column(modifier = contenido) {
-                TextButton(onClick = { pantalla = if (pantalla == FORM_VIAJE) 1 else 0 }) {
-                  Text(if (pantalla == FORM_VIAJE) "← Viajes" else "← Inicio")
+                TextButton(onClick = { pantalla = 0 }) {
+                  Text("← Inicio")
                 }
 
                 val pantallaActual = Modifier
@@ -78,13 +85,12 @@ class MainActivity : ComponentActivity() {
                   .fillMaxWidth()
 
                 when (pantalla) {
-                  1 -> ListaViajes(alRegistrar = { pantalla = FORM_VIAJE }, modifier = pantallaActual)
+                  1 -> VistaViajes(pantallaActual)
                   2 -> VistaClientes(pantallaActual)
                   3 -> VistaConductores(pantallaActual)
                   4 -> VistaVehiculos(pantallaActual)
                   5 -> VistaMantenciones(pantallaActual)
                   6 -> VistaPagos(pantallaActual)
-                  FORM_VIAJE -> VistaViajes.RegistrarViaje(pantallaActual)
                 }
               }
             }

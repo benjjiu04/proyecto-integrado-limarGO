@@ -21,7 +21,7 @@ android {
 
     // Lee la ruta de secretos.json desde la variable de entorno CREDENCIALES.
     // Lee la ruta de secretos.json desde la variable de entorno CREDENCIALES.
-    val secretsPath = System.getenv("CREDENCIALES") ?: ""
+    val secretsPath = System.getenv("CREDENCIALES") ?: "${System.getProperty("user.home")}/secretos.json"
 
     // Solo crea el File si hay ruta; si no, usa "{}" y el sync no falla.
     val rawJson = if (secretsPath.isNotEmpty() && file(secretsPath).exists()) {

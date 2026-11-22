@@ -36,19 +36,19 @@ namespace api_rest.DatabaseSQL.Tablas {
     o sino, el framework no podrá saber la relacion.*/
     [Column("id_cliente")]
     [ForeignKey("Clientes")]
-    public int ClientesId { get; set; }
+    public int? ClientesId { get; set; }
 
     [Column("id_conductor")]
     [ForeignKey("Conductores")]
-    public int ConductoresId { get; set; }
+    public int? ConductoresId { get; set; }
 
     [Column("id_vehiculo")]
-    public int VehiculosId { get; set; }
+    public int? VehiculosId { get; set; }
 
     [Column("id_viaje")]
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
+    public int? Id { get; set; }
   }
 
 }

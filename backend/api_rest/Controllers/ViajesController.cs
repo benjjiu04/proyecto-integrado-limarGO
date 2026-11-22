@@ -1,9 +1,12 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using Azure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.JsonPatch;
+using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
 
 
 [ApiController]
@@ -18,62 +21,40 @@ public class ViajesController : Controller {
 
   //metodo pare recibir una peticion GET junto con los filtros opcionales de estado, destino, etc.
   [HttpGet]
-  public async Task<List<Viajes>> GetViaje(OpcionesQuery opcionQuery, string? estado, string? destino, DateOnly? fecha,
+  public async Task<List<Viajes>> GetViaje(OpcionesQuery? opcionQuery, string? estado, string? destino, DateOnly? fecha,
                                           decimal? costo) {
 
-    var viajes = limarGo.Viajes;
     var query = limarGo.Viajes.AsQueryable();
+
+   
 
     //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
     if (estado != null) {
-      query = viajes.Where(viaje => viaje.Estado == estado);
+      query = query.Where(v => v.Estado == estado);
 
     }
 
     if (destino != null) {
-      query = viajes.Where(viaje => viaje.Destino == destino);
+      query = query.Where(v => v.Destino == destino);
     }
 
     if (fecha != null) {
-      query = viajes.Where(viaje => viaje.Fecha == fecha);
+      query = query.Where(v => v.Fecha == fecha);
     }
 
     if (costo != null) {
 
-      switch (opcionQuery) {
-
-        case OpcionesQuery.Eq:
-
-          query = viajes.Where(viaje => viaje.Costo == costo);
-          break;
-
-        case OpcionesQuery.Lt:
-
-          query = viajes.Where(viaje => viaje.Costo < costo);
-          break;
-
-        case OpcionesQuery.Gt:
-
-          query = viajes.Where(viaje => viaje.Costo > costo);
-          break;
-
-        case OpcionesQuery.Gte:
-
-          query = viajes.Where(viaje => viaje.Costo >= costo);
-          break;
-
-        case OpcionesQuery.Lte:
-
-          query = viajes.Where(viaje => viaje.Costo <= costo);
-          break;
-      }
+      query = query.Where(v => v.Costo == costo);
+    
     }
 
-
     return await
-        query
-            .ToListAsync();
+  query.ToListAsync();
+
+
   }
+
+
 
 
   [HttpPost]
@@ -107,6 +88,8 @@ public class ViajesController : Controller {
     return CreatedAtAction(nameof(GetViaje), new { id = viaje.Id }, viaje);
   }
 
+
+
   //se utiliza el metodo GetViaje para obtener el viaje segun el id, y luego eliminarlo con la instancia de limarGoContext.
   [HttpDelete("{id:int}")]
   public async Task<IActionResult?> DeleteViaje(int id) {
@@ -123,5 +106,32 @@ public class ViajesController : Controller {
     return NoContent();
 
   }
+
+
+
+  [HttpPatch("{id}")]
+  public async IActionResult PatchViaje(int id, [FromBody] JsonPatchDocument<Viajes>? documentoJsonPatch) {
+
+
+    Viajes? viajeEncontrado = limarGo.Viajes.FirstOrDefault(v => v.Id == id);
+
+    if (documentoJsonPatch is null) {
+      return BadRequest();
+    }
+
+    if (viajeEncontrado == null) {
+      return NotFound($"no se ha encontrado el viaje con id: {id}");
+    }
+
+    viajeEncontrado
+
+    
+    
+ 
+  
+  
+  }
+
+
 
 }

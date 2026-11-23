@@ -20,28 +20,32 @@ public class ConductoresController : Controller {
 
   //metodo pare recibir una peticion GET junto con filtros opcionales.
   //los pagos se pueden filtrar por monto y metodo.
-  [HttpGet]
+  [HttpGet("{id:int}")]
   [Authorize(Policy = "PuedeLeerDatos")]
-  public async Task<List<Conductores>> GetConductor(string? nombre, string? rut,
+  public async Task<List<Conductores>> GetConductor(int? id, string? nombre, string? rut,
                                                     string? telefono) {
 
-    var conductores = limarGo.Conductores;
     var query = limarGo.Conductores.AsQueryable();
 
     //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
+
+    if (id != null) {
+      query = query.Where(conductor => conductor.Id == id);
+    }
+
     if (nombre != null) {
 
-      query = conductores.Where(conductor => conductor.Nombre == nombre);
+      query = query.Where(conductor => conductor.Nombre == nombre);
     }
 
     if (rut != null) {
 
-      query = conductores.Where(conductor => conductor.Rut == rut);
+      query = query.Where(conductor => conductor.Rut == rut);
 
     }
 
     if (telefono != null) {
-      query = conductores.Where(conductor => conductor.Telefono == telefono);
+      query = query.Where(conductor => conductor.Telefono == telefono);
     }
 
     return await

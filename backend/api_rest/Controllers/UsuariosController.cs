@@ -23,14 +23,18 @@ public class UsuariosController : Controller {
 
   //metodo pare recibir una peticion GET junto con filtros opcionales.
   //los pagos se pueden filtrar por monto y metodo.
-  [HttpGet]
-  public async Task<List<Usuarios>> GetUsuario(string? nombre, string? correo, string? contraseña,
+  [HttpGet("{id:int}")]
+  public async Task<List<Usuarios>> GetUsuario(int? id, string? nombre, string? correo, string? contraseña,
                                                string? rol) {
 
     var usuarios = limarGo.Usuarios;
     var query = limarGo.Usuarios.AsQueryable();
 
     //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
+    if (id != null) {
+      query = usuarios.Where(usu => usu.Id == id);
+    }
+
     if (nombre != null) {
 
       query = usuarios.Where(usuario => usuario.Nombre == nombre);

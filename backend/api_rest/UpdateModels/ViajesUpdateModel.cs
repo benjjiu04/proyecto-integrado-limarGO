@@ -8,5 +8,7 @@
     public Decimal? KmVuelta { get; set; }
     public DateOnly? Fecha { get; set; }
     public TimeOnly? Hora { get; set; }
+    public int? ClientesId { get; set; } 
+    public int? ConductoresId { get; set; }
   }
 }

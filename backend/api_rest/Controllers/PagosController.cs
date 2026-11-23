@@ -4,118 +4,170 @@ using api_rest.DatabaseSQL.Tablas;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using api_rest.UpdateModels;
+using System.Data;
+
+namespace api_rest.Controllers {
+
+  [Authorize]
+  [ApiController]
+  [Route("[controller]")]
+  public class PagosController(LimarGoContext context) : Controller {
 
 
-[Authorize]
-[ApiController]
-[Route("[controller]")]
-public class PagosController : Controller {
+    private readonly LimarGoContext limarGo = context;
 
 
-  private readonly LimarGoContext limarGo;
+    //metodo pare recibir una peticion GET
+    [HttpGet]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<List<Pagos>> GetPago(int? id, int? monto, string? metodo) {
 
-  public PagosController(LimarGoContext context) {
-    limarGo = context;
-  }
+      var pagos = limarGo.Pagos;
+      var query = limarGo.Pagos.AsQueryable();
+
+      //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
+      if (id != null) {
+        query = query.Where(manten => manten.Id == id);
+      }
 
 
-  //metodo pare recibir una peticion GET junto con filtros opcionales.
-  //los pagos se pueden filtrar por monto y metodo.
-  [HttpGet]
-  [Authorize(Policy = "PuedeLeerDatos")]
-  public async Task<List<Pagos>> GetPago(OpcionesQuery opcionQuery, int? monto, string? metodo) {
+      if (monto != null) {
+        query = pagos.Where(pagos => pagos.Monto == monto);
+      }
 
-    var pagos = limarGo.Pagos;
-    var query = limarGo.Pagos.AsQueryable();
-
-    //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
-    if (monto != null) {
-
-      //switch case que valida que valor del enum se usó, para filtros mas detallados.
-      switch (opcionQuery) {
-        case OpcionesQuery.Eq:
-
-          query = pagos.Where(pagos => pagos.Monto == monto);
-          break;
-
-        case OpcionesQuery.Gt:
-
-          query = pagos.Where(pago => pago.Monto > monto);
-          break;
-
-        case OpcionesQuery.Lt:
-
-          query = pagos.Where(vehiculo => vehiculo.Monto < monto);
-          break;
-
-        case OpcionesQuery.Gte:
-
-          query = pagos.Where(vehiculo => vehiculo.Monto >= monto);
-          break;
-
-        case OpcionesQuery.Lte:
-
-          query = pagos.Where(vehiculo => vehiculo.Monto <= monto);
-          break;
+      if (metodo != null) {
+        query = pagos.Where(vehiculo => vehiculo.Metodo == metodo);
 
       }
 
+      return await
+          query
+              .ToListAsync();
     }
 
-    if (metodo != null) {
 
-      query = pagos.Where(vehiculo => vehiculo.Metodo == metodo);
+    [HttpPost]
+    [Authorize(Policy = "PuedeEscribirDatos")]
+    public async Task<ActionResult<Pagos>> PostPago(Pagos pago) {
+
+      //hay que convertir el datetime para poder obtener el dia de hoy y poder compararlo con un objeto DateOnly.
+      DateOnly fecha_hora_ahora = DateOnly.FromDateTime(DateTime.UtcNow);
+
+      //validaciones antes de poder recibir la petición.
+
+      if (pago.Monto <= 0) {
+
+        return Problem(title: "Monto invalido",
+                       detail: "El monto NO puede ser menor o igual a 0.",
+                       instance: "/pagos",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
+      if (string.IsNullOrEmpty(pago.Estado)) {
+
+        return Problem(title: "Estado de pago invalido",
+                       detail: "No puede dejar vacio el estado del pago.",
+                       instance: "/pagos",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
+      if (pago.FechaPago > fecha_hora_ahora) {
+
+        //manejo de errores sacado de: https://codewithmukesh.com/blog/problem-details-in-aspnet-core/
+        return Problem(title: "Fecha invalida",
+                       detail: "La fecha no puede ser mayor a la de ahora.",
+                       instance: "/pagos",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
+      limarGo.Pagos.Add(pago);          // 1. marca el objeto como pendiente
+      await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
+
+      return CreatedAtAction(nameof(pago), new { id = pago.Id }, pago);
+    }
+
+    //se utiliza el metodo GetViaje para obtener el pago segun el id, y luego eliminarlo con la instancia de limarGoContext.
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult?> DeletePago(int id) {
+
+      Pagos? pago = await limarGo.Pagos.FindAsync(id);
+
+      if (pago == null) {
+        //regresa un json detallando el problema.
+        return Problem(title: "Pago no encontrado", 
+                      detail: $"El pago con el id {id} no fue encontrado.",
+                      instance: $"/pagos/{id}",
+                      statusCode: StatusCodes.Status404NotFound);
+      }
+
+      limarGo.Pagos.Remove(pago);
+      await limarGo.SaveChangesAsync();
+
+      return NoContent();
 
     }
 
-    return await
-        query
-            .ToListAsync();
-  }
+    [HttpPatch("{id:int}/json-patch")]
+    [Authorize(Roles = "admin")]
+    public async Task<ActionResult<Pagos>> PagosPatch(int id, JsonPatchDocument<PagosUpdateModel> documentoPatchJson) {
+
+      var pagoEncontrado = await limarGo.Pagos.FindAsync(id);
+
+      if (pagoEncontrado == null) {
+
+        return Problem(title: "Pago no encontrado",
+                      detail: $"El pago con el id {id} no fue encontrado.",
+                      instance: $"/pagos/{id}",
+                      statusCode: StatusCodes.Status404NotFound);
+      }
+
+      PagosUpdateModel modeloPagosTemp = new() {
+
+        Estado = pagoEncontrado.Estado,
+        FechaPago = pagoEncontrado.FechaPago,
+        Metodo = pagoEncontrado.Metodo,
+        Monto = pagoEncontrado.Monto,
+        ViajesId = pagoEncontrado.ViajesId,
+
+      };
+
+      var erroresPatch = new List<string>(3);
+
+      documentoPatchJson.ApplyTo(modeloPagosTemp, errEncontrado => erroresPatch.Add(errEncontrado.ErrorMessage));
+
+      if (erroresPatch.Count > 0) {
+        return BadRequest(erroresPatch);
+      }
 
 
-  [HttpPost]
-  [Authorize(Policy = "PuedeEscribirDatos")]
-  public async Task<ActionResult<Pagos>> PostPago(Pagos pago) {
+      if (modeloPagosTemp.Estado != null) {
+        pagoEncontrado.Estado = modeloPagosTemp.Estado;
+      }
 
-    //hay que convertir el datetime para poder obtener el dia de hoy y poder compararlo con un objeto DateOnly.
-    DateOnly fecha_hora_ahora = DateOnly.FromDateTime(DateTime.UtcNow);
+      if (modeloPagosTemp.FechaPago != null) {
+        pagoEncontrado.FechaPago = (DateOnly)modeloPagosTemp.FechaPago;
+      }
 
-    //validaciones antes de poder recibir la petición.
+      if (modeloPagosTemp.Metodo != null) {
+        pagoEncontrado.Metodo = modeloPagosTemp.Metodo;
+      }
 
-    if (pago.Monto <= 0) {
-      return BadRequest("El monto NO puede ser menor o igual a 0.");
+      if (modeloPagosTemp.Monto != null) {
+        pagoEncontrado.Monto = (int)modeloPagosTemp.Monto;
+      }
+
+      if (modeloPagosTemp.ViajesId != null) {
+        pagoEncontrado.ViajesId = (int)modeloPagosTemp.ViajesId;
+      }
+
+
+      await limarGo.SaveChangesAsync();
+      return Ok(pagoEncontrado);
+    
     }
-
-    if (string.IsNullOrEmpty(pago.Estado)) {
-      return BadRequest("No puede dejar vacio el estado del pago.");
-    }
-
-    if (pago.FechaPago > fecha_hora_ahora) {
-      return BadRequest("La fecha no puede ser mayor a la de ahora.");
-    }
-
-    limarGo.Pagos.Add(pago);          // 1. marca el objeto como pendiente
-    await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
-
-    return CreatedAtAction(nameof(pago), new { id = pago.Id }, pago);
-  }
-
-  //se utiliza el metodo GetViaje para obtener el pago segun el id, y luego eliminarlo con la instancia de limarGoContext.
-  [HttpDelete("{id:int}")]
-  [Authorize(Roles = "admin")]
-  public async Task<IActionResult?> DeletePago(int id) {
-
-    Pagos? pago = await limarGo.Pagos.FindAsync(id);
-
-    if (pago == null) {
-      return NotFound();
-    }
-
-    limarGo.Pagos.Remove(pago);
-    await limarGo.SaveChangesAsync();
-
-    return NoContent();
 
   }
 

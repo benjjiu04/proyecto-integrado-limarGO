@@ -9,180 +9,151 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 
 
-[ApiController]
-[Route("[controller]")]
-public class MantencionesController : Controller {
+namespace api_rest.Controllers {
+
+  [Authorize]
+  [ApiController]
+  [Route("[controller]")]
+  public class MantencionesController(LimarGoContext context) : Controller {
 
 
-  private readonly LimarGoContext limarGo;
-
-  public MantencionesController(LimarGoContext context) {
-    limarGo = context;
-  }
+    private readonly LimarGoContext limarGo = context;
 
 
-  //metodo pare recibir una peticion GET junto con filtros opcionales.
-  //los pagos se pueden filtrar por monto y metodo.
-  [HttpGet]
-  public async Task<List<Mantenciones>> GetMantencion(OpcionesQuery opcionQuery, decimal? kmMantencion, DateOnly? fecha) {
+    //metodo pare recibir una peticion GET.
+    [HttpGet]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<List<Mantenciones>> GetMantencion(int? id, decimal? kmMantencion, DateOnly? fecha) {
 
-    var mantenciones = limarGo.Mantenciones;
-    var query = limarGo.Mantenciones.AsQueryable();
+      var query = limarGo.Mantenciones.AsQueryable();
 
-    //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
-    if (kmMantencion != null) {
+      //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
 
-      switch (opcionQuery) {
-
-        case OpcionesQuery.Eq:
-
-          query = mantenciones.Where(mantencion => mantencion.KmMantencion == kmMantencion);
-          break;
-
-        case OpcionesQuery.Gt:
-
-          query = mantenciones.Where(mantencion => mantencion.KmMantencion > kmMantencion);
-          break;
-
-        case OpcionesQuery.Lt:
-
-          query = mantenciones.Where(mantencion => mantencion.KmMantencion < kmMantencion);
-          break;
-
-        case OpcionesQuery.Lte:
-
-          query = mantenciones.Where(mantencion => mantencion.KmMantencion <= kmMantencion);
-          break;
-
-        case OpcionesQuery.Gte:
-
-          query = mantenciones.Where(mantencion => mantencion.KmMantencion >= kmMantencion);
-          break;
+      if (id != null) {
+        query = query.Where(manten => manten.Id == id);
       }
-    }
 
-    if (fecha != null) {
-
-      switch (opcionQuery) {
-
-        case OpcionesQuery.Eq:
-
-          query = mantenciones.Where(mantencion => mantencion.Fecha == fecha);
-          break;
-
-        case OpcionesQuery.Lt:
-
-          query = mantenciones.Where(mantencion => mantencion.Fecha < fecha);
-          break;
-
-        case OpcionesQuery.Gt:
-
-          query = mantenciones.Where(mantencion => mantencion.Fecha > fecha);
-          break;
-
-        case OpcionesQuery.Gte:
-
-          query = mantenciones.Where(mantencion => mantencion.Fecha >= fecha);
-          break;
-
-        case OpcionesQuery.Lte:
-
-          query = mantenciones.Where(mantencion => mantencion.Fecha <= fecha);
-          break;
+      if (kmMantencion != null) {
+        query = query.Where(manten => manten.KmMantencion == kmMantencion);
       }
-    }
-    return await
-        query
-        .ToListAsync();
-  }
 
-
-  [HttpPost]
-  public async Task<ActionResult<Mantenciones>> PostMantencion(Mantenciones mantencion) {
-
-
-    //validaciones antes de poder recibir la petición.
-
-    if (mantencion.KmMantencion <= 0) {
-      return BadRequest("Los kilometros NO pueden ser menor o igual a 0.");
-    }
-
-    if (string.IsNullOrEmpty(mantencion.PiezasCambiadas)) {
-      return BadRequest("NO puede dejar vacio las piezas cambiadas.");
-    }
-
-
-    limarGo.Mantenciones.Add(mantencion);          // 1. marca el objeto como pendiente
-    await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
-
-    return CreatedAtAction(nameof(mantencion), new { id = mantencion.Id }, mantencion);
-  }
-
-
-  [HttpDelete("{id:int}")]
-  public async Task<IActionResult?> DeleteMantencion(int id) {
-
-    Mantenciones? mantencion = await limarGo.Mantenciones.FindAsync(id);
-
-    if (mantencion == null) {
-      return NotFound();
-    }
-
-    limarGo.Mantenciones.Remove(mantencion);
-    await limarGo.SaveChangesAsync();
-
-    return NoContent();
-
-  }
-
-  [HttpPatch("{id:int}/json-patch")]
-  public async Task<ActionResult<Mantenciones>> PatchMantenciones(int id, JsonPatchDocument<MantencionesUpdateModel> documentPatchJson) {
-
-    var mantencionEncontrada = await limarGo.Mantenciones.FindAsync(id);
-
-    if (mantencionEncontrada == null) {
-      return NotFound($"No se encontró la mantencion con id: {id}");
-    }
-
-
-    MantencionesUpdateModel modeloTempMantenciones = new() {
-
-      Fecha = mantencionEncontrada.Fecha,
-      KmMantencion = mantencionEncontrada.KmMantencion,
-      Observaciones = mantencionEncontrada.Observaciones,
-      PiezasCambiadas = mantencionEncontrada.PiezasCambiadas,
+      if (fecha != null) {
+        query = query.Where(manten => manten.Fecha == fecha);
+      }
       
-    };
-
-    var erroresPatch = new List<string>();
-
-    documentPatchJson.ApplyTo(modeloTempMantenciones, err => erroresPatch.Add(err.ErrorMessage));
-
-    if (erroresPatch.Count > 0) {
-      return BadRequest(erroresPatch);
+      return await
+          query
+          .ToListAsync();
     }
 
 
+    [HttpPost]
+    [Authorize(Policy = "puedeEscribirDatos")]
+    public async Task<ActionResult<Mantenciones>> PostMantencion(Mantenciones mantencion) {
 
-    if (modeloTempMantenciones.Fecha != null) {
-      mantencionEncontrada.Fecha = (DateOnly)modeloTempMantenciones.Fecha;
+
+      //validaciones antes de poder recibir la petición.
+      
+      if (mantencion.KmMantencion <= 0) {
+        
+        return Problem(title: "Kilometros invalidos",
+                       detail: "Los kilometros NO pueden ser menor o igual a 0.",
+                       instance: "/mantenciones",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
+      if (string.IsNullOrEmpty(mantencion.PiezasCambiadas)) {
+        
+        return Problem(title: "Piezas vacias",
+                       detail: "NO puede dejar vacio las piezas cambiadas.",
+                       instance: "/mantenciones",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
+
+      limarGo.Mantenciones.Add(mantencion);          // 1. marca el objeto como pendiente
+      await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
+
+      return CreatedAtAction(nameof(mantencion), new { id = mantencion.Id }, mantencion);
     }
 
-    if (modeloTempMantenciones.KmMantencion != null) {
-      mantencionEncontrada.KmMantencion = (Decimal)modeloTempMantenciones.KmMantencion;
+
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult?> DeleteMantencion(int id) {
+
+      Mantenciones? mantencion = await limarGo.Mantenciones.FindAsync(id);
+
+      if (mantencion == null) {
+
+        return Problem(title: "Mantencion no encontrada",
+                      detail: $"No se encontró la mantencion con el id: {id}",
+                      instance: $"/mantenciones/{id}",
+                      statusCode: StatusCodes.Status404NotFound);
+      }
+
+      limarGo.Mantenciones.Remove(mantencion);
+      await limarGo.SaveChangesAsync();
+
+      return NoContent();
+
     }
 
-    if (modeloTempMantenciones.Observaciones != null) {
-      mantencionEncontrada.Observaciones = modeloTempMantenciones.Observaciones;
+    [HttpPatch("{id:int}/json-patch")]
+    [Authorize(Roles = "admin")]
+    public async Task<ActionResult<Mantenciones>> PatchMantenciones(int id, JsonPatchDocument<MantencionesUpdateModel> documentPatchJson) {
+
+      var mantencionEncontrada = await limarGo.Mantenciones.FindAsync(id);
+
+      if (mantencionEncontrada == null) {
+
+        return Problem(title: "Mantencion no encontrada",
+                       detail: $"No se encontró la mantencion con id: {id}",
+                       instance: $"/mantenciones/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+
+      MantencionesUpdateModel modeloTempMantenciones = new() {
+
+        Fecha = mantencionEncontrada.Fecha,
+        KmMantencion = mantencionEncontrada.KmMantencion,
+        Observaciones = mantencionEncontrada.Observaciones,
+        PiezasCambiadas = mantencionEncontrada.PiezasCambiadas,
+
+      };
+
+      var erroresPatch = new List<string>(3);
+
+      documentPatchJson.ApplyTo(modeloTempMantenciones, err => erroresPatch.Add(err.ErrorMessage));
+
+      if (erroresPatch.Count > 0) {
+        return BadRequest(erroresPatch);
+      }
+
+
+
+      if (modeloTempMantenciones.Fecha != null) {
+        mantencionEncontrada.Fecha = (DateOnly)modeloTempMantenciones.Fecha;
+      }
+
+      if (modeloTempMantenciones.KmMantencion != null) {
+        mantencionEncontrada.KmMantencion = (Decimal)modeloTempMantenciones.KmMantencion;
+      }
+
+      if (modeloTempMantenciones.Observaciones != null) {
+        mantencionEncontrada.Observaciones = modeloTempMantenciones.Observaciones;
+      }
+
+      if (modeloTempMantenciones.PiezasCambiadas != null) {
+        mantencionEncontrada.PiezasCambiadas = modeloTempMantenciones.PiezasCambiadas;
+      }
+
+
+      await limarGo.SaveChangesAsync();
+      return Ok(mantencionEncontrada);
     }
 
-    if (modeloTempMantenciones.PiezasCambiadas != null) {
-      mantencionEncontrada.PiezasCambiadas = modeloTempMantenciones.PiezasCambiadas;
-    }
-
-
-    await limarGo.SaveChangesAsync();
-    return Ok(mantencionEncontrada);
   }
 
 }

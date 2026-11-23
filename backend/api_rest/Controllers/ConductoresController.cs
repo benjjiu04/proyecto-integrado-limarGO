@@ -4,109 +4,183 @@ using api_rest.DatabaseSQL.Tablas;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using api_rest.UpdateModels;
 
-[Authorize]
-[ApiController]
-[Route("[controller]")]
-public class ConductoresController : Controller {
-
-
-  private readonly LimarGoContext limarGo;
-
-  public ConductoresController(LimarGoContext context) {
-    limarGo = context;
-  }
+namespace api_rest.Controllers {
+  [Authorize]
+  [ApiController]
+  [Route("[controller]")]
+  public class ConductoresController(LimarGoContext context) : Controller {
 
 
-  //metodo pare recibir una peticion GET junto con filtros opcionales.
-  //los pagos se pueden filtrar por monto y metodo.
-  [HttpGet("{id:int}")]
-  [Authorize(Policy = "PuedeLeerDatos")]
-  public async Task<List<Conductores>> GetConductor(int? id, string? nombre, string? rut,
-                                                    string? telefono) {
-
-    var query = limarGo.Conductores.AsQueryable();
-
-    //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
-
-    if (id != null) {
-      query = query.Where(conductor => conductor.Id == id);
-    }
-
-    if (nombre != null) {
-
-      query = query.Where(conductor => conductor.Nombre == nombre);
-    }
-
-    if (rut != null) {
-
-      query = query.Where(conductor => conductor.Rut == rut);
-
-    }
-
-    if (telefono != null) {
-      query = query.Where(conductor => conductor.Telefono == telefono);
-    }
-
-    return await
-        query
-            .ToListAsync();
-  }
+    private readonly LimarGoContext limarGo = context;
 
 
-  [HttpPost]
-  [Authorize(Roles = "PuedeEscribirDatos")]
-  public async Task<ActionResult<Conductores>> PostConductor(Conductores conductor) {
+    //metodo pare recibir una peticion GET
+    [HttpGet]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<List<Conductores>> GetConductor(int? id, string? nombre, string? rut,
+                                                      string? telefono) {
 
+      var query = limarGo.Conductores.AsQueryable();
 
-    //validaciones antes de poder recibir la petición.
+      //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
 
-    if (string.IsNullOrEmpty(conductor.Nombre)) {
-      return BadRequest("El nombre del conductor NO puede estar vacio");
-    }
-
-    //query para obtener todos los ruts y asi verificar que no se ingrese uno duplicado.
-    var query_ruts = await limarGo.Conductores.Select(conductor => conductor.Rut).ToListAsync();
-
-    foreach (var rut in query_ruts) {
-
-      if (conductor.Rut == rut) {
-        return BadRequest("Porfavor no ingrese un rut que ya ha sido ingresado.");
+      if (id != null) {
+        query = query.Where(conductor => conductor.Id == id);
       }
+
+      if (nombre != null) {
+
+        query = query.Where(conductor => conductor.Nombre == nombre);
+      }
+
+      if (rut != null) {
+
+        query = query.Where(conductor => conductor.Rut == rut);
+
+      }
+
+      if (telefono != null) {
+        query = query.Where(conductor => conductor.Telefono == telefono);
+      }
+
+      return await
+          query
+              .ToListAsync();
     }
 
-    if (string.IsNullOrEmpty(conductor.Rut)) {
-      return BadRequest("NO puede dejar vacio el rut del conductor.");
+
+    [HttpPost]
+    [Authorize(Roles = "PuedeEscribirDatos")]
+    public async Task<ActionResult<Conductores>> PostConductor(Conductores conductor) {
+
+
+      //validaciones antes de poder recibir la petición.
+
+      if (string.IsNullOrEmpty(conductor.Nombre)) {
+
+        return Problem(title: "Nombre vacío",
+                       detail: "El nombre del conductor NO puede estar vacío",
+                       instance: "/conductores",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
+      //query para obtener todos los ruts y asi verificar que no se ingrese uno duplicado.
+      var query_ruts = await limarGo.Conductores.Select(conductor => conductor.Rut).ToListAsync();
+
+      foreach (var rut in query_ruts) {
+
+        if (conductor.Rut == rut) {
+
+          return Problem(title: "Rut ya registrado",
+                         detail: "Porfavor no ingrese un rut que ya ha sido ingresado.",
+                         instance: "/conductores",
+                         statusCode: StatusCodes.Status400BadRequest);
+        }
+      }
+
+      if (string.IsNullOrEmpty(conductor.Rut)) {
+
+        return Problem(title: "Rut vacio",
+                       detail: "NO puede dejar vacio el rut del conductor.",
+                       instance: "/conductores",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+      else if (!Validaciones.EsRutValido(conductor.Rut)) {
+
+        return Problem(title: "Rut invalido",
+                       detail: "El rut es invalido, asegurese de enviar uno valido.",
+                       instance: "/conductores",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
+
+
+      limarGo.Conductores.Add(conductor);          // 1. marca el objeto como pendiente
+      await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
+
+      return CreatedAtAction(nameof(GetConductor), new { id = conductor.Id }, conductor);
     }
-    else if (!Validaciones.EsRutValido(conductor.Rut)) {
-      return BadRequest("El rut es invalido, asegurese de enviar uno valido.");
+
+
+
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult?> DeleteConductor(int id) {
+
+      var conductor = await limarGo.Conductores.FindAsync(id);
+
+
+      if (conductor == null) {
+        
+        return Problem(title: "Conductor no encontrado", 
+                       detail: $"No se encontró el conductor con el id: {id}",
+                       instance: "/clientes",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      limarGo.Conductores.Remove(conductor);
+      await limarGo.SaveChangesAsync();
+
+      return NoContent();
+
     }
 
+    [HttpPatch("{id:int}")]
+    [Authorize(Roles = "admin")]
+    public async Task<ActionResult> PatchConductor(int id, JsonPatchDocument<ConductoresUpdateModel> documentoPatchJson) {
+
+      var conductoEncontrador = await limarGo.Conductores.FindAsync(id);
+
+      if (conductoEncontrador == null) {
+
+        return Problem(title: "Conductor no encontrado",
+                       detail: $"No se encontró el conductor con el id: {id}",
+                       instance: $"/conductores/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      ConductoresUpdateModel modeloConductoresTemp = new() {
+
+        Activo = conductoEncontrador.Activo,
+        Nombre = conductoEncontrador.Nombre,
+        Rut = conductoEncontrador.Rut,
+        Telefono = conductoEncontrador.Telefono
+      };
+
+      var erroresPatch = new List<string>(3);
+
+      documentoPatchJson.ApplyTo(modeloConductoresTemp, errEncontrados => erroresPatch.Add(errEncontrados.ErrorMessage));
+
+      if (erroresPatch.Count > 0) {
+        return BadRequest(erroresPatch);
+      }
 
 
-    limarGo.Conductores.Add(conductor);          // 1. marca el objeto como pendiente
-    await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
+      if (modeloConductoresTemp.Activo != null) {
+        conductoEncontrador.Activo = (bool)modeloConductoresTemp.Activo;
+      }
 
-    return CreatedAtAction(nameof(GetConductor), new { id = conductor.Id }, conductor);
+      if (modeloConductoresTemp.Nombre != null) {
+        conductoEncontrador.Nombre = modeloConductoresTemp.Nombre;
+      }
+
+      if (modeloConductoresTemp.Rut != null) {
+        conductoEncontrador.Rut = modeloConductoresTemp.Rut;
+      }
+
+      if (modeloConductoresTemp.Telefono != null) {
+        conductoEncontrador.Telefono = modeloConductoresTemp.Telefono;
+      }
+
+      await limarGo.SaveChangesAsync();
+
+      //devuelve el conductor con los datos modificados
+      return Ok(conductoEncontrador);
+
+    }
   }
 
-
-
-  [HttpDelete("{id:int}")]
-  [Authorize(Roles = "admin")]
-  public async Task<IActionResult?> DeleteConductor(int id) {
-
-    var conductor = await limarGo.Conductores.FindAsync(id);
-
-
-    if (conductor == null) {
-      return NotFound();
-    }
-
-    limarGo.Conductores.Remove(conductor);
-    await limarGo.SaveChangesAsync();
-
-    return NoContent();
-
-  }
 }

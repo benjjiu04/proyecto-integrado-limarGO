@@ -1,6 +1,20 @@
 @api_rest_HostAddress = http://localhost:5081
 
-POST {{api_rest_HostAddress}}/pruebalimargo/
-Accept: application/json
+POST {{api_rest_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  nombre: benjamin",
+  correo": benjaminvargas2004@hotmail.com,
+  contraseña": BenjaInacap2026__**
+}
+
+
+###
+
+GET {{api_rest_HostAddress}}/viajes?
+Accept: application/problem+json
+Authentication: "Bearer "
+
 
 ###

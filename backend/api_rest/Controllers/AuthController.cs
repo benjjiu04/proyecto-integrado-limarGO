@@ -13,16 +13,10 @@ using System.Text;
 namespace api_rest.Controllers {
   [Route("api/[controller]")]
   [ApiController]
-  public class AuthController : ControllerBase {
+  public class AuthController(LimarGoContext db, IConfiguration config) : ControllerBase {
 
-    private readonly LimarGoContext limargodb;
-    private readonly IConfiguration configuracion;
-
-    public AuthController(LimarGoContext db, IConfiguration config) {
-
-      limargodb = db;
-      configuracion = config;
-    }
+    private readonly LimarGoContext limargodb = db;
+    private readonly IConfiguration configuracion = config;
 
     public record LoginRequest(string Correo, string Contraseña);
 
@@ -35,7 +29,11 @@ namespace api_rest.Controllers {
             .FirstOrDefaultAsync(usu => usu.Correo == data_usuario.Correo && usu.Activo);
 
       if (usuario == null) {
-        return Unauthorized("la contraseña o el correo son invalidos, o no tiene los permisos suficientes.");
+
+        return Problem(title: "Acceso no autorizado",
+                       detail: "la contraseña o el correo son invalidos, o no tiene los permisos suficientes.",
+                       instance: "/api/auth/login",
+                       statusCode: StatusCodes.Status401Unauthorized);
       }
 
       var hash = new PasswordHasher<object>();
@@ -44,7 +42,11 @@ namespace api_rest.Controllers {
       var resultado = hash.VerifyHashedPassword(null!, usuario.Contraseña, data_usuario.Contraseña);
 
       if (resultado == PasswordVerificationResult.Failed) {
-        return Unauthorized("la contraseña o el correo son invalidos, o no tiene los permisos suficientes.");
+
+        return Problem(title: "Acceso no autorizado",
+                       detail: "la contraseña o el correo son invalidos, o no tiene los permisos suficientes.",
+                       instance: "/api/auth/login",
+                       statusCode: StatusCodes.Status401Unauthorized);
       }
 
       int tiempoExpiracion = 1;

@@ -1,9 +1,12 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using api_rest.UpdateModels;
+using Azure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 
 
 [ApiController]
@@ -130,6 +133,56 @@ public class MantencionesController : Controller {
 
     return NoContent();
 
+  }
+
+  [HttpPatch("{id:int}/json-patch")]
+  public async Task<ActionResult<Mantenciones>> PatchMantenciones(int id, JsonPatchDocument<MantencionesUpdateModel> documentPatchJson) {
+
+    var mantencionEncontrada = await limarGo.Mantenciones.FindAsync(id);
+
+    if (mantencionEncontrada == null) {
+      return NotFound($"No se encontró la mantencion con id: {id}");
+    }
+
+
+    MantencionesUpdateModel modeloTempMantenciones = new() {
+
+      Fecha = mantencionEncontrada.Fecha,
+      KmMantencion = mantencionEncontrada.KmMantencion,
+      Observaciones = mantencionEncontrada.Observaciones,
+      PiezasCambiadas = mantencionEncontrada.PiezasCambiadas,
+      
+    };
+
+    var erroresPatch = new List<string>();
+
+    documentPatchJson.ApplyTo(modeloTempMantenciones, err => erroresPatch.Add(err.ErrorMessage));
+
+    if (erroresPatch.Count > 0) {
+      return BadRequest(erroresPatch);
+    }
+
+
+
+    if (modeloTempMantenciones.Fecha != null) {
+      mantencionEncontrada.Fecha = (DateOnly)modeloTempMantenciones.Fecha;
+    }
+
+    if (modeloTempMantenciones.KmMantencion != null) {
+      mantencionEncontrada.KmMantencion = (Decimal)modeloTempMantenciones.KmMantencion;
+    }
+
+    if (modeloTempMantenciones.Observaciones != null) {
+      mantencionEncontrada.Observaciones = modeloTempMantenciones.Observaciones;
+    }
+
+    if (modeloTempMantenciones.PiezasCambiadas != null) {
+      mantencionEncontrada.PiezasCambiadas = modeloTempMantenciones.PiezasCambiadas;
+    }
+
+
+    await limarGo.SaveChangesAsync();
+    return Ok(mantencionEncontrada);
   }
 
 }

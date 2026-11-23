@@ -16,7 +16,6 @@ def generar_json(operadores: list[str], columnas: list[str], valores_nuevos: lis
 
   # Si necesitas el texto JSON formateado:
   json_string = json.dumps(operaciones, indent=2, ensure_ascii=False)
-  print(json_string)
 
   # Si necesitas parsearlo desde string con loads:
   return json.loads(json_string)

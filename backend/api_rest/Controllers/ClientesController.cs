@@ -1,9 +1,12 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using api_rest.UpdateModels;
+using Azure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 
 
 //ahora todas las peticiones requieren autorizacion.
@@ -92,6 +95,53 @@ public class ClientesController : Controller {
   }
 
 
+  [HttpPatch("{id:int}/json-patch")]
+  public async Task<ActionResult<Clientes>> PatchClientes(int id, JsonPatchDocument<ClientesUpdateModel> documentoJsonPatch) {
+
+    var cliente_encontrado = await limarGo.Clientes.FindAsync(id);
+
+    if (cliente_encontrado == null) {
+
+      return NotFound($"No se encontró el cliente con el id: {id}");
+    }
+
+    ClientesUpdateModel modeloClientesTemp = new() {
+
+      Nombre = cliente_encontrado.Nombre,
+      Telefono = cliente_encontrado.Telefono,
+      Direccion = cliente_encontrado.Direccion,
+      Frecuencia = cliente_encontrado.Frecuencia,
+
+    };
+
+    var erroresPatch = new List<string>();
+    documentoJsonPatch.ApplyTo(modeloClientesTemp, err => erroresPatch.Add(err.ErrorMessage));
+
+    if (erroresPatch.Count > 0) {
+      return BadRequest(erroresPatch); 
+    }
+
+
+
+    if (modeloClientesTemp.Direccion != null) {
+      cliente_encontrado.Direccion = modeloClientesTemp.Direccion;
+    }
+
+    if (modeloClientesTemp.Telefono != null) {
+      cliente_encontrado.Telefono = modeloClientesTemp.Telefono;
+    }
+
+    if (modeloClientesTemp.Frecuencia != null) {
+      cliente_encontrado.Frecuencia = modeloClientesTemp.Frecuencia;
+    }
+
+    if (modeloClientesTemp.Nombre != null) {
+      cliente_encontrado.Nombre = modeloClientesTemp.Nombre;
+    }
+
+    await limarGo.SaveChangesAsync();
+    return Ok(cliente_encontrado);
+  }
  
 
 }

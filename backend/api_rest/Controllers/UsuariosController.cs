@@ -4,6 +4,8 @@ using api_rest.DatabaseSQL.Tablas;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using api_rest.UpdateModels;
 
 
 //solo el o los admins tendran acceso a la tabla de usuarios.
@@ -103,4 +105,45 @@ public class UsuariosController : Controller {
 
     return NoContent();
   }
+
+
+  [HttpPatch("{id:int}/json-patch")]
+  public async Task<ActionResult<Usuarios>> PatchUsuario(int id, JsonPatchDocument<UsuariosUpdateModel> documentoJson) {
+
+    var usuarioEncontrado = await limarGo.Usuarios.FindAsync(id);
+
+    if (usuarioEncontrado == null) {
+      return NotFound($"No se encontró el usuario con el id: {id}");
+    }
+
+    //un modelo temporal para evitar que le pase algo al modelo actual.
+    UsuariosUpdateModel modeloTempUsuario = new() {
+      Correo = usuarioEncontrado.Correo,
+      Rol = usuarioEncontrado.Rol,
+      Nombre = usuarioEncontrado.Nombre,
+    };
+
+    var erroresPatch = new List<string>();
+
+    documentoJson.ApplyTo(modeloTempUsuario, err => erroresPatch.Add(err.ErrorMessage));
+
+    if (erroresPatch.Count > 0) {
+      return BadRequest(erroresPatch);
+    }
+
+
+
+    if (modeloTempUsuario.Correo != null) {
+      usuarioEncontrado.Correo = modeloTempUsuario.Correo;
+    }
+    if (modeloTempUsuario.Nombre != null) {
+      usuarioEncontrado.Nombre = modeloTempUsuario.Nombre;
+    }
+
+    await limarGo.SaveChangesAsync();
+    return Ok(usuarioEncontrado);
+
+  }
+
+
 }

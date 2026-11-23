@@ -1,7 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 
 namespace api_rest {
-  //TODO: implementar en los controladores.
+
   public readonly record struct TiposDeRoles {
 
     public string Valor { get; }

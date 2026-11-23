@@ -14,7 +14,7 @@ namespace api_rest.DatabaseSQL.Tablas {
     [Column("id_pago")]
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
+    public int? Id { get; set; }
 
     [Column("id_viaje")]
     [ForeignKey("Viajes")] //solo lo pongo para ser más explicito en la declaración.

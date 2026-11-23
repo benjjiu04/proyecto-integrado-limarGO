@@ -23,6 +23,6 @@ namespace api_rest.DatabaseSQL.Tablas {
     [Column("id_mantencion")]
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
+    public int? Id { get; set; }
   }
 }

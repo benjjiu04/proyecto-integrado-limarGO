@@ -1,12 +1,10 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
-using Azure;
-using Microsoft.AspNetCore.Authorization;
+using api_rest.UpdateModels;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.JsonPatch;
-using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
 
 
 [ApiController]
@@ -26,7 +24,7 @@ public class ViajesController : Controller {
 
     var query = limarGo.Viajes.AsQueryable();
 
-   
+
 
     //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
     if (estado != null) {
@@ -45,7 +43,7 @@ public class ViajesController : Controller {
     if (costo != null) {
 
       query = query.Where(v => v.Costo == costo);
-    
+
     }
 
     return await
@@ -109,11 +107,11 @@ public class ViajesController : Controller {
 
 
 
-  [HttpPatch("{id}")]
-  public async IActionResult PatchViaje(int id, [FromBody] JsonPatchDocument<Viajes>? documentoJsonPatch) {
+  [HttpPatch("{id:int}/json-patch")]
+  public async Task<ActionResult<Viajes>> PatchViaje(int id, JsonPatchDocument<ViajesUpdateModel> documentoJsonPatch) {
 
 
-    Viajes? viajeEncontrado = limarGo.Viajes.FirstOrDefault(v => v.Id == id);
+    var viajeEncontrado = await limarGo.Viajes.FindAsync(id);
 
     if (documentoJsonPatch is null) {
       return BadRequest();
@@ -122,14 +120,58 @@ public class ViajesController : Controller {
     if (viajeEncontrado == null) {
       return NotFound($"no se ha encontrado el viaje con id: {id}");
     }
-
-    viajeEncontrado
-
     
-    
- 
-  
-  
+    ViajesUpdateModel modeloViajeTemp = new() {
+
+      Costo = viajeEncontrado.Costo,
+      Destino = viajeEncontrado.Destino,
+      Fecha = viajeEncontrado.Fecha,
+      Hora = viajeEncontrado.Hora,
+      KmIda = viajeEncontrado.KmIda,
+      KmVuelta = viajeEncontrado.KmVuelta,
+    };
+
+    var erroresPatch = new List<string>();
+    documentoJsonPatch.ApplyTo(modeloViajeTemp, err => erroresPatch.Add(err.ErrorMessage));
+
+    if (erroresPatch.Count > 0) {
+      return BadRequest(erroresPatch);
+    }
+
+
+
+    if (modeloViajeTemp.Costo != null) {
+      viajeEncontrado.Costo = (decimal)modeloViajeTemp.Costo;
+    }
+
+    if (modeloViajeTemp.Destino != null) {
+      viajeEncontrado.Destino = modeloViajeTemp.Destino;
+    }
+
+    if (modeloViajeTemp.Fecha != null) {
+      viajeEncontrado.Fecha = (DateOnly)modeloViajeTemp.Fecha;
+    }
+
+    if (modeloViajeTemp.Hora != null) {
+      viajeEncontrado.Hora = (TimeOnly)modeloViajeTemp.Hora;
+    }
+
+    if (modeloViajeTemp.KmIda != null) {
+      viajeEncontrado.KmIda = (decimal)modeloViajeTemp.KmIda;
+    }
+
+    if (modeloViajeTemp.KmVuelta != null) {
+      viajeEncontrado.KmVuelta = (decimal)modeloViajeTemp.KmVuelta;
+    }
+
+    await limarGo.SaveChangesAsync();
+    return Ok(viajeEncontrado);
+
+
+
+
+
+
   }
 
 

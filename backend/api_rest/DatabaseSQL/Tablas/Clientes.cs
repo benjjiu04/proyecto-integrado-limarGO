@@ -22,7 +22,7 @@ namespace api_rest.DatabaseSQL.Tablas {
     [Column("id_cliente")]
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)] //le indica a c# que ese campo tiene auto incrementacion.
-    public int Id { get; set; }
+    public int? Id { get; set; }
 
 
   }

@@ -1,6 +1,6 @@
 ﻿namespace api_rest.UpdateModels {
   //clase para usar en el metodo PATCH
-  public class ViajesUpdateModels {
+  public class ViajesUpdateModel {
 
     public Decimal? Costo { get; set; }
     public string? Destino { get; set; }

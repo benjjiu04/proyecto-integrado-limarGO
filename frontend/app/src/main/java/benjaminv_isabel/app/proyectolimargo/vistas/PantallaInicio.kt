@@ -68,7 +68,9 @@ private val opciones = listOf(
     Opcion(3, "🚗", "Conductores", "Equipo de trabajo", ColoresSeccion.Conductores),
     Opcion(4, "🚙", "Vehículos", "Flota de la empresa", ColoresSeccion.Vehiculos),
     Opcion(5, "🔧", "Mantenciones", "Historial por vehículo", ColoresSeccion.Mantenciones),
-    Opcion(6, "💲", "Pagos", "Cobros de los viajes", ColoresSeccion.Pagos)
+    Opcion(6, "💲", "Pagos", "Cobros de los viajes", ColoresSeccion.Pagos),
+    Opcion(8, "📊", "Reportes", "Totales por mes o semana", ColoresSeccion.Reportes)
+
 )
 
 @Composable

@@ -13,6 +13,8 @@ object ColoresSeccion {
     val Vehiculos = Color(0xFF2E7D32)
     val Mantenciones = Color(0xFFC2185B)
     val Pagos = Color(0xFF5D4037)
+
+    val Reportes = Color(0xFF6A1B9A)
 }
 
 /** Cambia el color principal del tema solo para el contenido que va adentro. */

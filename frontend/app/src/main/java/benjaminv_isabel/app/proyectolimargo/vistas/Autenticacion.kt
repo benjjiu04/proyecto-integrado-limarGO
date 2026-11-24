@@ -1,5 +1,6 @@
 package benjaminv_isabel.app.proyectolimargo.vistas
 
+import android.util.Patterns
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,8 +29,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import benjaminv_isabel.app.proyectolimargo.ApiClient
 import benjaminv_isabel.app.proyectolimargo.Sesion
-import benjaminv_isabel.app.proyectolimargo.normalizarRut
 import kotlinx.coroutines.launch
+
+/** Campo de correo con teclado de correo electronico. */
+@Composable
+fun CampoCorreo(
+    valor: String,
+    alCambiar: (String) -> Unit,
+    etiqueta: String,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = valor,
+        onValueChange = alCambiar,
+        label = { Text(etiqueta) },
+        placeholder = { Text("EJ: nombre@correo.cl") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+        shape = MaterialTheme.shapes.medium,
+        colors = coloresCampo(),
+        modifier = modifier.fillMaxWidth()
+    )
+}
 
 /** Campo de contraseña con boton para mostrar u ocultar lo escrito. */
 @Composable
@@ -66,7 +87,7 @@ fun CampoClave(
 
 @Composable
 fun PantallaLogin(modifier: Modifier = Modifier) {
-    var rut by remember { mutableStateOf("") }
+    var correo by remember { mutableStateOf("") }
     var clave by remember { mutableStateOf("") }
     var mensajeError by remember { mutableStateOf("") }
     var cargando by remember { mutableStateOf(false) }
@@ -93,7 +114,7 @@ fun PantallaLogin(modifier: Modifier = Modifier) {
         }
 
         TarjetaFormulario("Ingreso") {
-            CampoTexto(rut, { rut = it }, "RUT", "EJ: 12345678-9")
+            CampoCorreo(correo, { correo = it }, "Correo")
             CampoClave(clave, { clave = it }, "Contraseña")
 
             if (mensajeError.isNotEmpty()) {
@@ -101,18 +122,18 @@ fun PantallaLogin(modifier: Modifier = Modifier) {
             }
 
             BotonPrincipal(if (cargando) "Ingresando..." else "Ingresar", habilitado = !cargando) {
-                val rutNormalizado = normalizarRut(rut)
+                val correoLimpio = correo.trim().lowercase()
 
                 when {
-                    rutNormalizado == null ->
-                        mensajeError = "El RUT no es válido. Revise el número y el dígito verificador."
+                    !Patterns.EMAIL_ADDRESS.matcher(correoLimpio).matches() ->
+                        mensajeError = "Ingrese un correo válido (ej: nombre@correo.cl)."
                     clave.isEmpty() ->
                         mensajeError = "Ingrese su contraseña."
                     else -> {
                         mensajeError = ""
                         cargando = true
                         alcance.launch {
-                            val resultado = ApiClient.iniciarSesion(rutNormalizado, clave)
+                            val resultado = ApiClient.iniciarSesion(correoLimpio, clave)
                             cargando = false
                             if (resultado != null) mensajeError = resultado
                         }

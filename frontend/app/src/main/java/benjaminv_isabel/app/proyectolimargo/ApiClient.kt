@@ -4,7 +4,7 @@ import android.util.Base64
 import benjaminv_isabel.app.proyectolimargo.peticionhttp.PeticionHttp
 import benjaminv_isabel.app.proyectolimargo.peticionhttp.RespuestaHttp
 import benjaminv_isabel.app.proyectolimargo.serializador.CambioClave
-import benjaminv_isabel.app.proyectolimargo.serializador.LoginRut
+import benjaminv_isabel.app.proyectolimargo.serializador.LoginCorreo
 import benjaminv_isabel.app.proyectolimargo.serializador.RespuestaLogin
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -35,14 +35,14 @@ object ApiClient {
   }
 
   /** Devuelve null si el ingreso fue bien, o el mensaje de error para mostrar. */
-  suspend fun iniciarSesion(rut: String, clave: String): String? {
+  suspend fun iniciarSesion(correo: String, clave: String): String? {
     try {
       val respuesta = PeticionHttp("$URL_BASE/api/auth/login", timeOutSegundos = 20)
-        .post(LoginRut(rut, clave))
+        .post(LoginCorreo(correo, clave))
 
       if (respuesta !is RespuestaHttp.Success) {
         return if (respuesta.estatusPeticion.valor == 401) {
-          "RUT o contraseña incorrectos."
+          "Correo o contraseña incorrectos."
         } else {
           respuesta.respuestaBody.ifBlank { respuesta.estatusPeticion.mensaje ?: "No se pudo iniciar sesión." }
         }
@@ -52,7 +52,8 @@ object ApiClient {
       val token = datos.token ?: return "El servidor no entregó un token."
       val rol = datos.rol ?: rolDelToken(token) ?: return "No se pudo determinar el rol del usuario."
 
-      Sesion.iniciar(token, rol, datos.nombre ?: rut)
+      //el nombre solo se muestra en la app; si la API no lo manda, se usa el correo.
+      Sesion.iniciar(token, rol, datos.nombre ?: correo)
       return null
     } catch (err: Exception) {
       return err.message ?: "No se pudo conectar con el servidor."

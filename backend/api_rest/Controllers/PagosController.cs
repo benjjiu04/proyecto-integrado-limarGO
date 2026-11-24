@@ -18,7 +18,6 @@ namespace api_rest.Controllers {
 
     private readonly LimarGoContext limarGo = context;
 
-
     //metodo pare recibir una peticion GET
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
@@ -65,10 +64,10 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
-      if (string.IsNullOrEmpty(pago.Estado)) {
+      if (!(pago.Estado == "pendiente" || pago.Estado == "pagado")) {
 
         return Problem(title: "Estado de pago invalido",
-                       detail: "No puede dejar vacio el estado del pago.",
+                       detail: $"El estado: {pago.Estado} no es valido. los estados validos son: \"pendiente\" y \"pagado\".",
                        instance: "/pagos",
                        statusCode: StatusCodes.Status400BadRequest);
       }

@@ -86,14 +86,14 @@ namespace api_rest.Controllers {
 
         return Problem(title: "Kilometros invalidos",
                        detail: "Los kilometros de vuelta no pueden ser menor o igual a 0",
-                       instance: "",
+                       instance: "/viajes",
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
-      if (viaje.Fecha < fecha_hora_ahora || viaje.Fecha > fecha_hora_ahora) {
+      if (viaje.Fecha > fecha_hora_ahora) {
 
         return Problem(title: "Fecha invalida",
-                       detail: $"La fecha '{viaje.Fecha}' no puede ser una fecha futura o una que ya ha pasado.",
+                       detail: $"La fecha '{viaje.Fecha}' no puede ser una fecha futura.",
                        instance: "/viajes",
                        statusCode: StatusCodes.Status400BadRequest);
 

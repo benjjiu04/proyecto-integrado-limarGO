@@ -2,8 +2,7 @@ from unittest import TestCase
 from requests import post
 from dotenv import load_dotenv, get_key
 
-
-
+load_dotenv()
 
 data = {
   "nombre": "Isabel",
@@ -18,26 +17,23 @@ class PeticionesConductores(TestCase):
 
   def test_peticion_correcta(self):
     
-    CORREO = get_key("../credenciales.env", "CORREO")
-    CONTRASEÑA = get_key("../credenciales.env", "CONTRASEÑA")
+    CORREO = get_key("./credenciales.env", "CORREO")
+    CONTRASEÑA = get_key("./credenciales.env", "CONTRASEÑA")
 
     credenciales = {
-      "usuario": "benjamin",
       "correo": CORREO,
       "contraseña": CONTRASEÑA,
     }
 
     
-
-    token = post("https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/api/auth/login", json=credenciales, headers={"Accept": "application/json","Content-Type": "application/json"}).json()["token"]
+    token = post("https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/api/auth/login", json=credenciales, headers={"Accept": "application/json","Content-Type": "application/json"})
 
     headers = {
       "Accept": "application/json",
       "Content-Type": "application/json",
-      "Authorization": f"Bearer {token}"
+      "Authorization": f"Bearer {token.json()["token"]}"
     }
 
 
     respuesta = post("https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/conductores", json=data, headers=headers)
-    self.assertEqual(201, respuesta.status_code, respuesta.json())
-    print("post enviado correctamente")
+    self.assertEqual(201, respuesta.status_code, respuesta.json()["detail"])

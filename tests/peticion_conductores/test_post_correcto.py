@@ -39,5 +39,5 @@ class PeticionesConductores(TestCase):
 
 
     respuesta = post("https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/conductores", json=data, headers=headers)
-    self.assertEqual(201, respuesta.status_code, respuesta.text)
+    self.assertEqual(201, respuesta.status_code, respuesta.json())
     print("post enviado correctamente")

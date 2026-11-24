@@ -55,6 +55,7 @@ namespace api_rest.Controllers {
     }
 
 
+
     [HttpPost]
     [Authorize(Policy = "PuedeEscribirDatos")]
     public async Task<ActionResult<Conductores>> PostConductor(Conductores conductor) {
@@ -99,10 +100,10 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
-      if (conductor.Tipo.ToLower() != "fijo" || conductor.Tipo.ToLower() != "externo") {
+      if (!(conductor.Tipo == "fijo" || conductor.Tipo == "externo")) {
 
         return Problem(title: "Tipo de conductor invalido",
-                       detail: "El tipo de conductor es invalido, asegurese de enviar uno valido.",
+                       detail: "El tipo de conductor es invalido, asegurese de enviar uno valido como \"externo\" o \"fijo\".",
                        instance: "/conductores",
                        statusCode: StatusCodes.Status400BadRequest);
       }

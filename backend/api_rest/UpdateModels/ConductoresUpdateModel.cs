@@ -5,5 +5,6 @@
     public string? Rut { get; set; }
     public string? Telefono { get; set; }
     public bool? Activo { get; set; }
+    public string? Tipo { get; set; }
   }
 }

@@ -50,7 +50,7 @@ namespace api_rest.DatabaseSQL {
 
       modelBuilder.Entity<Conductores>()
           .Property(propiedad => propiedad.Activo)
-          .HasDefaultValue(true);
+          .HasDefaultValueSql("1");
 
 
     }

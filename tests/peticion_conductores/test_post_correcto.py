@@ -10,6 +10,7 @@ data = {
   "rut": "12350294-9",
   "telefono": "+56 9 2824 1711",
   "activo": True,
+  "tipo": "fijo",
 
 }
 # no repetir este post con el mismo rut o habrá problemas en la base de datos.

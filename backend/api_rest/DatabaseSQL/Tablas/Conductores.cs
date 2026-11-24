@@ -16,6 +16,9 @@ namespace api_rest.DatabaseSQL.Tablas {
     [Column("activo")]
     public bool Activo { get; set; }
 
+    [Column("tipo")]
+    public required string Tipo { get; set; }
+
     [Column("id_conductor")]
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

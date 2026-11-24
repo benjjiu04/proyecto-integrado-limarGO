@@ -21,29 +21,32 @@ namespace api_rest.Controllers {
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Conductores>> GetConductor(int? id, string? nombre, string? rut,
-                                                      string? telefono) {
+                                                      string? telefono, string? tipo) {
 
       var query = limarGo.Conductores.AsQueryable();
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
 
       if (id != null) {
-        query = query.Where(conductor => conductor.Id == id);
+        query = query.Where(conduc => conduc.Id == id);
       }
 
       if (nombre != null) {
 
-        query = query.Where(conductor => conductor.Nombre == nombre);
+        query = query.Where(conduc => conduc.Nombre == nombre);
       }
 
       if (rut != null) {
-
-        query = query.Where(conductor => conductor.Rut == rut);
+        query = query.Where(conduc => conduc.Rut == rut);
 
       }
 
       if (telefono != null) {
-        query = query.Where(conductor => conductor.Telefono == telefono);
+        query = query.Where(conduc => conduc.Telefono == telefono);
+      }
+
+      if (tipo != null) {
+        query = query.Where(conduc => conduc.Tipo == tipo);
       }
 
       return await
@@ -96,6 +99,14 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
+      if (conductor.Tipo.ToLower() != "fijo" || conductor.Tipo.ToLower() != "externo") {
+
+        return Problem(title: "Tipo de conductor invalido",
+                       detail: "El tipo de conductor es invalido, asegurese de enviar uno valido.",
+                       instance: "/conductores",
+                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
 
 
       limarGo.Conductores.Add(conductor);          // 1. marca el objeto como pendiente
@@ -128,7 +139,7 @@ namespace api_rest.Controllers {
 
     }
 
-    [HttpPatch("{id:int}")]
+    [HttpPatch("{id:int}/json-patch")]
     [Authorize(Roles = "admin")]
     public async Task<ActionResult> PatchConductor(int id, JsonPatchDocument<ConductoresUpdateModel> documentoPatchJson) {
 
@@ -147,7 +158,8 @@ namespace api_rest.Controllers {
         Activo = conductoEncontrador.Activo,
         Nombre = conductoEncontrador.Nombre,
         Rut = conductoEncontrador.Rut,
-        Telefono = conductoEncontrador.Telefono
+        Telefono = conductoEncontrador.Telefono,
+        Tipo = conductoEncontrador.Tipo
       };
 
       var erroresPatch = new List<string>(3);
@@ -173,6 +185,10 @@ namespace api_rest.Controllers {
 
       if (modeloConductoresTemp.Telefono != null) {
         conductoEncontrador.Telefono = modeloConductoresTemp.Telefono;
+      }
+
+      if (modeloConductoresTemp.Tipo != null) {
+        conductoEncontrador.Tipo = modeloConductoresTemp.Tipo;
       }
 
       await limarGo.SaveChangesAsync();

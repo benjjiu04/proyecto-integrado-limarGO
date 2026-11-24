@@ -19,10 +19,12 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -33,12 +35,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import benjaminv_isabel.app.proyectolimargo.Sesion
 import benjaminv_isabel.app.proyectolimargo.ViewModelClientes
 import benjaminv_isabel.app.proyectolimargo.ViewModelConductores
 import benjaminv_isabel.app.proyectolimargo.ViewModelPagos
 import benjaminv_isabel.app.proyectolimargo.ViewModelVehiculos
 import benjaminv_isabel.app.proyectolimargo.ViewModelViajes
 import benjaminv_isabel.app.proyectolimargo.ui.theme.ColoresSeccion
+
+//destino de la pantalla "Cambiar contraseña" (la usa MainActivity).
+private const val CUENTA = 7
 
 private class Opcion(
     val destino: Int,
@@ -68,6 +74,7 @@ private val opciones = listOf(
 @Composable
 fun PantallaInicio(
     alElegir: (Int) -> Unit,
+    alCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier,
     clientes: ViewModelClientes = viewModel(),
     conductores: ViewModelConductores = viewModel(),
@@ -100,7 +107,7 @@ fun PantallaInicio(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
 
-        //banner con degradado (fondoDegradado esta definido en PantallasCrud.kt).
+        //banner con degradado y el usuario que ingreso.
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(
                 modifier = Modifier
@@ -118,6 +125,29 @@ fun PantallaInicio(
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.White.copy(alpha = 0.9f)
                 )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "👤 ${Sesion.nombre} · ${Sesion.rolVisible}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White
+                )
+            }
+        }
+
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                TextButton(onClick = { alElegir(CUENTA) }) {
+                    Text("🔑 Cambiar contraseña")
+                }
+                TextButton(
+                    onClick = alCerrarSesion,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Cerrar sesión")
+                }
             }
         }
 

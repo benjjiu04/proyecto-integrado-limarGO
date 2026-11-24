@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import benjaminv_isabel.app.proyectolimargo.Sesion
 import benjaminv_isabel.app.proyectolimargo.ViewModelClientes
 import benjaminv_isabel.app.proyectolimargo.ViewModelConductores
 import benjaminv_isabel.app.proyectolimargo.ViewModelCrud
@@ -124,8 +125,9 @@ fun Modifier.fondoDegradado(): Modifier {
     )
 }
 
+//publica: tambien la usa el campo de contraseña (vistas/Autenticacion.kt).
 @Composable
-private fun coloresCampo() = OutlinedTextFieldDefaults.colors(
+fun coloresCampo() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = MaterialTheme.colorScheme.primary,
     unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
     focusedLabelColor = MaterialTheme.colorScheme.primary,
@@ -486,6 +488,9 @@ fun <T : Any> PantallaCrud(
     var porBorrar by remember { mutableStateOf<T?>(null) }
     var busqueda by remember { mutableStateOf("") }
 
+    //solo el administrador puede agregar y eliminar; el asistente solo ve.
+    val puedeEditar = Sesion.esAdmin
+
     //valores actuales del formulario (lo elegido o el valor por defecto de cada campo).
     val datosActuales = campos.associate { it.clave to (valores[it.clave] ?: it.valorInicial()) }
 
@@ -506,13 +511,17 @@ fun <T : Any> PantallaCrud(
     ) {
         item { Encabezado(titulo, "${visibles.size} registros") }
 
-        //boton que lleva a otro formulario (se usa en la lista de viajes).
-        if (alRegistrar != null) {
+        if (!puedeEditar) {
+            item { Aviso("Modo solo lectura: su usuario puede ver la información, pero no agregar ni eliminar registros.") }
+        }
+
+        //boton que lleva a otro formulario.
+        if (alRegistrar != null && puedeEditar) {
             item { BotonPrincipal(textoRegistrar) { alRegistrar() } }
         }
 
-        //formulario de registro (si la pantalla lo tiene).
-        if (campos.isNotEmpty()) {
+        //formulario de registro (solo para el administrador).
+        if (campos.isNotEmpty() && puedeEditar) {
             item {
                 TarjetaFormulario("Nuevo registro") {
                     agruparCampos(campos).forEach { fila ->
@@ -643,11 +652,14 @@ fun <T : Any> PantallaCrud(
                             )
                         }
 
-                        TextButton(
-                            onClick = { porBorrar = registro },
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                        ) {
-                            Text("Eliminar")
+                        //el boton de eliminar solo lo ve el administrador.
+                        if (puedeEditar) {
+                            TextButton(
+                                onClick = { porBorrar = registro },
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                            ) {
+                                Text("Eliminar")
+                            }
                         }
                     }
                 }

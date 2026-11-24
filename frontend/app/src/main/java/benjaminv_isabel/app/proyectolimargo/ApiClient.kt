@@ -1,51 +1,79 @@
 package benjaminv_isabel.app.proyectolimargo
 
+import android.util.Base64
 import benjaminv_isabel.app.proyectolimargo.peticionhttp.PeticionHttp
 import benjaminv_isabel.app.proyectolimargo.peticionhttp.RespuestaHttp
-import benjaminv_isabel.app.proyectolimargo.serializador.Auth
-import benjaminv_isabel.app.proyectolimargo.serializador.Credenciales
+import benjaminv_isabel.app.proyectolimargo.serializador.CambioClave
+import benjaminv_isabel.app.proyectolimargo.serializador.LoginRut
+import benjaminv_isabel.app.proyectolimargo.serializador.RespuestaLogin
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 object ApiClient {
   const val URL_BASE = "https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net"
 
   private val json = Json { ignoreUnknownKeys = true }
-  private var token: String? = null
-  private val peticionLogin = PeticionHttp("$URL_BASE/api/auth/login", timeOutSegundos = 20)
 
-  /** Motivo por el que no se pudo iniciar sesion (null si todo va bien). */
-  var errorLogin: String? = null
-    private set
-
-  /** Se llama cuando la API responde 401: la proxima peticion vuelve a iniciar sesion. */
-  fun olvidarToken() {
-    token = null
+  /** Peticion lista para usar: lleva el token de la sesion actual. */
+  fun peticion(ruta: String): PeticionHttp {
+    val headers = Sesion.token?.let { listOf("Authorization" to "Bearer $it") }
+    return PeticionHttp("$URL_BASE/$ruta", timeOutSegundos = 20, headers = headers)
   }
 
-  private suspend fun iniciarSesion() {
-    errorLogin = null
-    try {
-      val credenciales = json.decodeFromString<Credenciales>(BuildConfig.SECRETS)
+  //por si la API no manda el rol en la respuesta, se lee de adentro del token.
+  private fun rolDelToken(token: String): String? = try {
+    val carga = token.split(".")[1]
+    val bytes = Base64.decode(carga, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+    val datos = json.parseToJsonElement(String(bytes, Charsets.UTF_8)).jsonObject
+    val rol = datos["role"]
+      ?: datos["rol"]
+      ?: datos["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"]
+    rol?.jsonPrimitive?.content
+  } catch (err: Exception) {
+    null
+  }
 
-      when (val respuesta = peticionLogin.post(credenciales)) {
-        is RespuestaHttp.Success -> {
-          token = json.decodeFromString<Auth>(respuesta.respuestaBody).token
-          if (token == null) errorLogin = "El login no devolvió un token."
-        }
-        else -> {
-          val detalle = respuesta.respuestaBody.ifBlank { respuesta.estatusPeticion.mensaje ?: "sin detalle" }
-          errorLogin = "El login falló: $detalle"
+  /** Devuelve null si el ingreso fue bien, o el mensaje de error para mostrar. */
+  suspend fun iniciarSesion(rut: String, clave: String): String? {
+    try {
+      val respuesta = PeticionHttp("$URL_BASE/api/auth/login", timeOutSegundos = 20)
+        .post(LoginRut(rut, clave))
+
+      if (respuesta !is RespuestaHttp.Success) {
+        return if (respuesta.estatusPeticion.valor == 401) {
+          "RUT o contraseña incorrectos."
+        } else {
+          respuesta.respuestaBody.ifBlank { respuesta.estatusPeticion.mensaje ?: "No se pudo iniciar sesión." }
         }
       }
+
+      val datos = json.decodeFromString<RespuestaLogin>(respuesta.respuestaBody)
+      val token = datos.token ?: return "El servidor no entregó un token."
+      val rol = datos.rol ?: rolDelToken(token) ?: return "No se pudo determinar el rol del usuario."
+
+      Sesion.iniciar(token, rol, datos.nombre ?: rut)
+      return null
     } catch (err: Exception) {
-      errorLogin = "La app no tiene credenciales. Revise secretos.json, haga Clean + Rebuild y vuelva a ejecutar. (${err.message})"
+      return err.message ?: "No se pudo conectar con el servidor."
     }
   }
 
-  suspend fun peticion(ruta: String): PeticionHttp {
-    if (token == null) iniciarSesion()
+  /** Devuelve null si se cambio bien, o el mensaje de error. */
+  suspend fun cambiarClave(actual: String, nueva: String): String? {
+    return try {
+      val respuesta = peticion("api/auth/cambiar-contrasena").post(CambioClave(actual, nueva))
 
-    val headers = token?.let { listOf("Authorization" to "Bearer $it") }
-    return PeticionHttp("$URL_BASE/$ruta", timeOutSegundos = 20, headers = headers)
+      if (respuesta is RespuestaHttp.Success) {
+        null
+      } else if (respuesta.estatusPeticion.valor == 401) {
+        Sesion.cerrar()
+        "Su sesión expiró. Inicie sesión nuevamente."
+      } else {
+        respuesta.respuestaBody.ifBlank { respuesta.estatusPeticion.mensaje ?: "No se pudo cambiar la contraseña." }
+      }
+    } catch (err: Exception) {
+      err.message ?: "No se pudo conectar con el servidor."
+    }
   }
 }

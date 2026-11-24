@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,7 +25,9 @@ import benjaminv_isabel.app.proyectolimargo.ui.theme.ColoresSeccion
 import benjaminv_isabel.app.proyectolimargo.ui.theme.ProyectoLimarGOTheme
 import benjaminv_isabel.app.proyectolimargo.ui.theme.SEGUIR_TEMA_DEL_CELULAR
 import benjaminv_isabel.app.proyectolimargo.ui.theme.SeccionTema
+import benjaminv_isabel.app.proyectolimargo.vistas.PantallaCambiarClave
 import benjaminv_isabel.app.proyectolimargo.vistas.PantallaInicio
+import benjaminv_isabel.app.proyectolimargo.vistas.PantallaLogin
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaClientes
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaConductores
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaMantenciones
@@ -33,14 +36,15 @@ import benjaminv_isabel.app.proyectolimargo.vistas.VistaVehiculos
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaViajes
 
 // Pantallas: 0 = inicio, 1 = viajes, 2 = clientes, 3 = conductores,
-// 4 = vehiculos, 5 = mantenciones, 6 = pagos.
+// 4 = vehiculos, 5 = mantenciones, 6 = pagos, 7 = cambiar contraseña.
 private fun acentoDe(pantalla: Int): Color = when (pantalla) {
   1 -> ColoresSeccion.Viajes
   2 -> ColoresSeccion.Clientes
   3 -> ColoresSeccion.Conductores
   4 -> ColoresSeccion.Vehiculos
   5 -> ColoresSeccion.Mantenciones
-  else -> ColoresSeccion.Pagos
+  6 -> ColoresSeccion.Pagos
+  else -> Color(0xFF455A64)
 }
 
 class MainActivity : ComponentActivity() {
@@ -62,8 +66,13 @@ class MainActivity : ComponentActivity() {
 
         var pantalla by rememberSaveable { mutableIntStateOf(0) }
 
+        // Al cerrar la sesion (o si expira) se vuelve al inicio, que muestra el login.
+        LaunchedEffect(Sesion.activa) {
+          if (!Sesion.activa) pantalla = 0
+        }
+
         // El boton atras del celular vuelve al inicio en vez de cerrar la app.
-        BackHandler(enabled = pantalla != 0) { pantalla = 0 }
+        BackHandler(enabled = Sesion.activa && pantalla != 0) { pantalla = 0 }
 
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
           val contenido = Modifier
@@ -71,8 +80,14 @@ class MainActivity : ComponentActivity() {
             .padding(horizontal = 15.dp)
             .fillMaxSize()
 
-          if (pantalla == 0) {
-            PantallaInicio(alElegir = { pantalla = it }, modifier = contenido)
+          if (!Sesion.activa) {
+            PantallaLogin(modifier = contenido)
+          } else if (pantalla == 0) {
+            PantallaInicio(
+              alElegir = { pantalla = it },
+              alCerrarSesion = { Sesion.cerrar() },
+              modifier = contenido
+            )
           } else {
             SeccionTema(acentoDe(pantalla)) {
               Column(modifier = contenido) {
@@ -91,6 +106,7 @@ class MainActivity : ComponentActivity() {
                   4 -> VistaVehiculos(pantallaActual)
                   5 -> VistaMantenciones(pantallaActual)
                   6 -> VistaPagos(pantallaActual)
+                  7 -> PantallaCambiarClave(pantallaActual)
                 }
               }
             }

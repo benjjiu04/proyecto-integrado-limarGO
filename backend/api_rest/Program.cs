@@ -67,8 +67,7 @@ if (app.Environment.IsDevelopment()) {
   app.MapOpenApi();
 }
 
-//solo comentar esta linea cuando se esté haciendo testing!!
-//app.UseHttpsRedirection();
+app.UseHttpsRedirection();
 
 app.UseAuthentication();
 

@@ -48,7 +48,7 @@ namespace api_rest.Controllers {
 
 
     [HttpPost]
-    [Authorize(Policy = "puedeEscribirDatos")]
+    [Authorize(Policy = "PuedeEscribirDatos")]
     public async Task<ActionResult<Mantenciones>> PostMantencion(Mantenciones mantencion) {
 
 

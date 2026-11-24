@@ -63,6 +63,7 @@ namespace api_rest.Controllers {
 
 
     [HttpPost]
+    [Authorize(Roles = "admin")]
     public async Task<ActionResult<Usuarios>> PostUsuario(Usuarios usuario) {
 
 

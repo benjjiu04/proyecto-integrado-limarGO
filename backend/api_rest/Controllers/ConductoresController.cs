@@ -53,7 +53,7 @@ namespace api_rest.Controllers {
 
 
     [HttpPost]
-    [Authorize(Roles = "PuedeEscribirDatos")]
+    [Authorize(Policy = "PuedeEscribirDatos")]
     public async Task<ActionResult<Conductores>> PostConductor(Conductores conductor) {
 
 

@@ -94,6 +94,20 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
+
+      foreach (var vehiculoEncontrado in await limarGo.Vehiculos.Where(v => v.Patente == vehiculo.Patente).ToListAsync()) {
+
+        if (vehiculo.Patente == vehiculoEncontrado.Patente) {
+
+          return Problem(title: "Patente invalida",
+                         detail: $"La patente ya ha sido ingresada anteriormente.",
+                         instance: "/vehiculos",
+                         statusCode: StatusCodes.Status400BadRequest);
+
+        }
+      }
+     
+
       limarGo.Vehiculos.Add(vehiculo);          // 1. marca el objeto como pendiente
       await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
 

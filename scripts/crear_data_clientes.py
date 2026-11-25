@@ -47,4 +47,4 @@ def crear_data_clientes() -> None:
     
     raise Exception(f"no se pudieron guardar los datos." \
                     f"\ncodigo de estatus: {respuesta.status_code}\n"\
-                    f"mensaje: {respuesta.json()["detail"]}")
+                    f"mensaje: {respuesta.content}")

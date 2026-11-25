@@ -36,6 +36,7 @@ def crear_data_viajes() -> None:
   }
 
   data_viajes = {
+    
     "clientesId": 1,
     "conductoresId": 1,
     "vehiculosId": 1,
@@ -50,4 +51,7 @@ def crear_data_viajes() -> None:
   respuesta = post(URL_VIAJES, json=data_viajes, headers=headers)
 
   if respuesta.status_code not in [201, 200, 202, 204]:
-    raise Exception(f"no se pudieron guardar los datos. \ncodigo de estatus: {respuesta.status_code}")
+
+    raise Exception(f"no se pudieron guardar los datos.\n"\
+                    f"codigo de estatus: {respuesta.status_code}\n"\
+                    f"mensaje: {respuesta.content}")

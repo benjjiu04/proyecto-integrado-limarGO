@@ -1,5 +1,6 @@
 from dotenv import load_dotenv, get_key
 from requests import post 
+from scripts.generar_rut_random import generar_rut_random
 
 def crear_data_conductores() -> None:
 
@@ -32,9 +33,11 @@ def crear_data_conductores() -> None:
     "Authorization": f"Bearer {TOKEN.json()["token"]}"
   }
 
+  usados: set[str] = set()
+  
   data_conductores = {
     "nombre": "Juan",
-    "rut": "21567795-8",
+    "rut": generar_rut_random(usados),
     "telefono": "+56 9 7433 3316",
     "tipo": "externo",
     "activo": True

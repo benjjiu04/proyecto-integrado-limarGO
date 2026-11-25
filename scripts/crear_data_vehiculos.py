@@ -34,14 +34,19 @@ def crear_data_vehiculos() -> None:
   }
 
   data_vehiculos = {
+    
     "patente": "ADB-125",
     "marca": "Toyota",
     "modelo": "Toyota 123",
     "año": "2004",
     "estado": "no disponible",
+    "kmActual": 22.342,
   }
 
   respuesta = post(URL_VEHICULOS, json=data_vehiculos, headers=headers)
 
   if respuesta.status_code not in [200, 201, 204]:
-    raise Exception(f"no se pudo llevar a cabo la operacion.\ncodigo de estatus: {respuesta.status_code}")
+
+    raise Exception(f"no se pudo llevar a cabo la operacion.\n"\
+                    f"\ncodigo de estatus: {respuesta.status_code}\n"\
+                    f"mensaje: {respuesta.content}")

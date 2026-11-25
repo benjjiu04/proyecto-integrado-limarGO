@@ -2,7 +2,7 @@ from unittest import TestLoader, TextTestRunner
 from datetime import datetime
 from io import StringIO
 
-from scripts import reiniciar_clave_foranea
+
 from scripts.helper.conexion_global import global_conn
 from scripts import (crear_data_vehiculos,
                     crear_data_viajes,
@@ -56,6 +56,5 @@ archivo_errores.write("-" * 150)
 archivo_resultado.close()
 archivo_errores.close()
 
-# reinicio de claves primarias.
-reiniciar_clave_foranea.reiniciar_clave_foranea(0)
+
 global_conn.close()

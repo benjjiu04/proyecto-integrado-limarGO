@@ -474,13 +474,7 @@ google-services.json
 *.hprof
 
 TestController.cs
-<<<<<<< HEAD
 HashController.cs
 test_auth.py
 pass_hash.py
 hash_pass.py
-=======
-test_auth.py
-pass_hash.py
-hash_pass.py
->>>>>>> ac5578ebee7a2c9e4599f3cb99697794da7ec9fd

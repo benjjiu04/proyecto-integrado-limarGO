@@ -36,9 +36,9 @@ def crear_data_viajes() -> None:
   }
 
   data_viajes = {
-    "idCliente": 1,
-    "idConductor": 1,
-    "idVehiculo": 1,
+    "clientesId": 1,
+    "conductoresId": 1,
+    "vehiculosId": 1,
     "fecha": FECHA_HOY,
     "hora": "22:30:30",
     "destino": "Santiago",

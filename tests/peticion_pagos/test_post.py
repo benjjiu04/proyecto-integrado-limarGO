@@ -42,7 +42,7 @@ fecha_hoy_string = fecha_hoy.strftime("%Y-%m-%d")
 fecha_invalida_string = fecha_invalida.strftime("%Y-%m-%d")
 
 data_estado_invalido = {
-  "idViaje": 1,
+  "viajesId": 1,
   "monto": 20_000,
   "fechaPago": fecha_hoy_string,
   "metodo": "debito",
@@ -50,7 +50,7 @@ data_estado_invalido = {
 }
 
 data_monto_invalido = {
-  "idViaje": 1,
+  "viajesId": 1,
   "monto": -1,
   "fechaPago": fecha_hoy_string,
   "metodo": "debito",
@@ -59,7 +59,7 @@ data_monto_invalido = {
 
 data_fecha_invalida = {
 
-  "idViaje": 1,
+  "viajesId": 1,
   "monto": -1,
   "fechaPago": fecha_invalida_string,
   "metodo": "debito",

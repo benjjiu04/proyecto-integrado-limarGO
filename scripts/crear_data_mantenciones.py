@@ -33,7 +33,7 @@ def crear_data_mantenciones() -> None:
   }
 
   data_mantenciones = {
-    "idVehiculo": 1,
+    "vehiculosId": 1,
     "fecha": 23_463,
     "kmMantencion": 2_500,
     "piezasCambiadas": "aceites y ruedas",

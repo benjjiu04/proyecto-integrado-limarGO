@@ -44,9 +44,9 @@ fecha_invalida_string = fecha_invalida.strftime("%Y-%m-%d")
 
 data_fecha_invalida = {
 
-  "idCliente": 1,
-  "idConductor": 1,
-  "idVehiculo": 1,
+  "clientesId": 1,
+  "conductoresId": 1,
+  "vehiculosId": 1,
   "fecha": fecha_invalida_string,
   "hora": "12:00:00",
   "destino": "Punta Arenas",
@@ -58,9 +58,9 @@ data_fecha_invalida = {
 
 data_km_vuelta_invalido = {
 
-  "idCliente": 1,
-  "idConductor": 1,
-  "idVehiculo": 1,
+  "clientesId": 1,
+  "conductoresId": 1,
+  "vehiculosId": 1,
   "fecha": fecha_hoy_string,
   "hora": "12:00:00",
   "destino": "Punta Arenas",
@@ -72,9 +72,9 @@ data_km_vuelta_invalido = {
 
 data_km_ida_invalido = {
 
-  "idCliente": 1,
-  "idConductor": 1,
-  "idVehiculo": 1,
+  "clientesId": 1,
+  "conductoresId": 1,
+  "vehiculosId": 1,
   "fecha": fecha_hoy_string,
   "hora": "12:00:00",
   "destino": "Punta Arenas",
@@ -86,9 +86,9 @@ data_km_ida_invalido = {
 
 data_destino_invalido = {
 
-  "idCliente": 1,
-  "idConductor": 1,
-  "idVehiculo": 1,
+  "clientesId": 1,
+  "conductoresId": 1,
+  "vehiculosId": 1,
   "fecha": fecha_hoy_string,
   "hora": "12:00:00",
   "destino": "",
@@ -100,9 +100,9 @@ data_destino_invalido = {
 
 data_costo_invalido = {
 
-  "idCliente": 1,
-  "idConductor": 1,
-  "idVehiculo": 1,
+  "clientesId": 1,
+  "conductoresId": 1,
+  "vehiculosId": 1,
   "fecha": fecha_hoy_string,
   "hora": "12:00:00",
   "destino": "Santiago",

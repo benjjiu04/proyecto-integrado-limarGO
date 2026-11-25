@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using api_rest.Filter;
 
 
 //ahora todas las peticiones requieren autorizacion.
@@ -25,28 +26,49 @@ namespace api_rest.Controllers {
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
 
-    public async Task<List<Clientes>> GetCliente(int? id, string? nombre, string? direccion) {
+    public async Task<ActionResult<DataFiltrada<Clientes>>> GetCliente([FromQuery] FilterClientes filtro) {
 
       var query = limarGo.Clientes.AsQueryable();
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
 
-      if (id != null) {
-        query = query.Where(clien => clien.Id == id);
+      if (filtro.Id != null) {
+        query = query.Where(clien => clien.Id == filtro.Id);
       }
 
-      if (nombre != null) {
-        query = query.Where(cliente => cliente.Nombre == nombre);
+      if (filtro.Nombre != null) {
+        query = query.Where(clien => clien.Nombre == filtro.Nombre);
       }
 
-      if (direccion != null) {
-        query = query.Where(cliente => cliente.Direccion == direccion);
+      if (filtro.Direccion != null) {
+        query = query.Where(clien => clien.Direccion == filtro.Direccion);
 
       }
 
-      return await
-          query
-              .ToListAsync();
+      if (filtro.FechaRegistro != null) {
+        query = query.Where(clien => clien.FechaRegistro == filtro.FechaRegistro);
+      }
+
+      if (filtro.FechaRegistroGt != null) {
+        query = query.Where(clien => clien.FechaRegistro > filtro.FechaRegistroGt);
+      }
+
+      if (filtro.FechaRegistroGte != null) {
+        query = query.Where(clien => clien.FechaRegistro >= filtro.FechaRegistroGte);
+      }
+
+      if (filtro.FechaRegistroLte != null) {
+        query = query.Where(clien => clien.FechaRegistro <= filtro.FechaRegistroLte);
+      }
+
+      if (filtro.FechaRegistroLt != null) {
+        query = query.Where(clien => clien.FechaRegistro < filtro.FechaRegistroLt);
+      }
+
+
+
+      var dataCliente = await query.ToListAsync();
+      return Ok(new DataFiltrada<Clientes>(dataCliente));
     }
 
 
@@ -72,7 +94,6 @@ namespace api_rest.Controllers {
     [Authorize(Policy = "PuedeEscribirDatos")]
     public async Task<ActionResult<Clientes>> PostCliente(Clientes cliente) {
 
-
       //validaciones antes de poder recibir la petición.
 
       if (string.IsNullOrEmpty(cliente.Nombre)) {
@@ -90,7 +111,6 @@ namespace api_rest.Controllers {
                        instance: "/clientes",
                        statusCode: StatusCodes.Status400BadRequest);
       }
-
 
 
 

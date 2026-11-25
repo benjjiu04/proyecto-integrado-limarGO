@@ -2,6 +2,6 @@
   public class UsuariosUpdateModel {
     public string? Correo { get; set; }
     public string? Nombre { get; set; }
-    public TiposDeRoles? Rol;
+    public string? Rol;
   }
 }

@@ -11,6 +11,7 @@ using System.Security.Claims;
 using System.Text;
 
 namespace api_rest.Controllers {
+  
   [Route("api/[controller]")]
   [ApiController]
   public class AuthController(LimarGoContext db, IConfiguration config) : ControllerBase {
@@ -53,7 +54,7 @@ namespace api_rest.Controllers {
       var claims = new[]{
                 new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
                 new Claim(ClaimTypes.Email, usuario.Correo),
-                new Claim(ClaimTypes.Role, usuario.Rol.Valor)
+                new Claim(ClaimTypes.Role, usuario.Rol)
 
             };
 

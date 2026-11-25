@@ -14,7 +14,7 @@ namespace api_rest.DatabaseSQL.Tablas {
     public required string Contraseña { get; set; }
 
     [Column("rol")]
-    public required TiposDeRoles Rol { get; set; }
+    public required string Rol { get; set; }
 
     [Column("activo")]
     public bool Activo { get; set; }

@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using api_rest.UpdateModels;
 using System.Data;
+using api_rest.Filter;
 
 namespace api_rest.Controllers {
 
@@ -21,28 +22,43 @@ namespace api_rest.Controllers {
     //metodo pare recibir una peticion GET
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
-    public async Task<List<Pagos>> GetPago(int? id, int? monto, string? metodo) {
+    public async Task<ActionResult<DataFiltrada<Pagos>>> GetPago([FromQuery] FilterPagos filtro) {
 
       var query = limarGo.Pagos.AsQueryable();
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
-      if (id != null) {
-        query = query.Where(manten => manten.Id == id);
+      if (filtro.Id != null) {
+        query = query.Where(manten => manten.Id == filtro.Id);
       }
 
 
-      if (monto != null) {
-        query = query.Where(pagos => pagos.Monto == monto);
+      if (filtro.Monto != null) {
+        query = query.Where(pagos => pagos.Monto == filtro.Monto);
       }
 
-      if (metodo != null) {
-        query = query.Where(vehiculo => vehiculo.Metodo == metodo);
+      if (filtro.Metodo != null) {
+        query = query.Where(vehiculo => vehiculo.Metodo == filtro.Metodo);
 
       }
 
-      return await
-          query
-              .ToListAsync();
+      if (filtro.MontoGt != null) {
+        query = query.Where(vehicu => vehicu.Monto > filtro.MontoGt);
+      }
+
+      if (filtro.MontoGte != null) {
+        query = query.Where(vehicu => vehicu.Monto >= filtro.MontoGte);
+      }
+
+      if (filtro.MontoLt != null) {
+        query = query.Where(vehicu => vehicu.Monto < filtro.MontoLt);
+      } 
+
+      if (filtro.MontoLte != null) {
+        query = query.Where(vehicu => vehicu.Monto <= filtro.MontoLte);
+      }
+
+      var dataPagos = await query.ToListAsync();
+      return new DataFiltrada<Pagos>(dataPagos);
     }
 
 

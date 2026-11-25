@@ -1,6 +1,7 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
+using api_rest.Filter;
 using api_rest.UpdateModels;
 using Azure;
 using Microsoft.AspNetCore.Authorization;
@@ -24,33 +25,47 @@ namespace api_rest.Controllers {
     //metodo pare recibir una peticion GET junto con los filtros opcionales de estado, destino, etc.
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
-    public async Task<List<Vehiculos>> GetVehiculo(int? id, int? año, string? modelo, string? patente) {
+    public async Task<ActionResult<DataFiltrada<Vehiculos>>> GetVehiculo([FromQuery] FilterVehiculos filtro) {
 
-      var vehiculos = limarGo.Vehiculos;
       var query = limarGo.Vehiculos.AsQueryable();
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
-      if (año != null) {
-        query = query.Where(vehicu => vehicu.Año == año);
+      if (filtro.Año != null) {
+        query = query.Where(vehicu => vehicu.Año == filtro.Año);
       }
 
-      if (id != null) {
-        query = query.Where(vehicu => vehicu.Id == id);
+      if (filtro.Id != null) {
+        query = query.Where(vehicu => vehicu.Id == filtro.Id);
       }
 
-      if (modelo != null) {
-        query = vehiculos.Where(vehiculo => vehiculo.Modelo == modelo);
+      if (filtro.Modelo != null) {
+        query = query.Where(vehiculo => vehiculo.Modelo == filtro.Modelo);
 
       }
 
-      if (patente != null) {
-        query = vehiculos.Where(vehiculo => vehiculo.Patente == patente);
+      if (filtro.Patente != null) {
+        query = query.Where(vehiculo => vehiculo.Patente == filtro.Patente);
       }
 
+      if (filtro.AñoGt != null) {
+        query = query.Where(vehicu => vehicu.Año > filtro.AñoGt);
+      }
 
-      return await
-          query
-              .ToListAsync();
+      if (filtro.AñoGte != null) {
+        query = query.Where(vehicu => vehicu.Año >= filtro.AñoGte);
+      }
+
+      if (filtro.AñoLt != null) {
+        query = query.Where(vehicu => vehicu.Año < filtro.AñoLt);
+      }
+
+      if (filtro.AñoLte != null) {
+        query = query.Where(vehicu => vehicu.Año <= filtro.AñoLte);
+      }
+
+      var dataVehiculos = await query.ToListAsync();
+      return new DataFiltrada<Vehiculos>(dataVehiculos);
+
     }
 
 

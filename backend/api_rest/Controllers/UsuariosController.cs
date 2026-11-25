@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using api_rest.UpdateModels;
+using Microsoft.AspNetCore.Identity;
 
 
 namespace api_rest.Controllers {
@@ -52,7 +53,7 @@ namespace api_rest.Controllers {
 
       if (rol != null) {
 
-        query = usuarios.Where(usuario => usuario.Rol.Valor == rol);
+        query = usuarios.Where(usuario => usuario.Rol == rol);
 
       }
 
@@ -112,7 +113,7 @@ namespace api_rest.Controllers {
       }
 
 
-      if (string.IsNullOrEmpty(usuario.Rol.Valor)) {
+      if (string.IsNullOrEmpty(usuario.Rol)) {
 
         return Problem(title: "Rol vacio",
                       detail: "NO puede dejar vacio el rol del usuario.",
@@ -120,6 +121,10 @@ namespace api_rest.Controllers {
                       statusCode: StatusCodes.Status400BadRequest);
       }
 
+      PasswordHasher<object> contraseñaHasher = new();
+      var contaseñaHasheada = contraseñaHasher.HashPassword(null!, usuario.Contraseña);
+
+      usuario.Contraseña = contaseñaHasheada;
 
 
       limarGo.Usuarios.Add(usuario);          // 1. marca el objeto como pendiente

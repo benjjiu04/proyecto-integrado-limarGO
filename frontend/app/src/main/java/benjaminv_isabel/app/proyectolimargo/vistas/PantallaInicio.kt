@@ -100,6 +100,12 @@ fun PantallaInicio(
         Estadistica("Viajes programados", viajes.items.count { it.estado == "Programado" }, ColoresSeccion.Viajes),
         Estadistica("Total pagos", pagos.items.size, ColoresSeccion.Pagos, ancho = true)
     )
+    //el boton "Usuarios" solo aparece para quien puede administrarlos.
+    val menu = if (Sesion.puedeVerUsuarios) {
+        opciones + Opcion(9, "👥", "Usuarios", "Accesos y roles", ColoresSeccion.Usuarios)
+    } else {
+        opciones
+    }
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),

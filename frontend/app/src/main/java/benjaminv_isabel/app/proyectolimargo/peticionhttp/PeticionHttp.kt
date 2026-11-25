@@ -9,17 +9,17 @@ import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
 class PeticionHttp(
-    val url: String,
-    timeOutSegundos: Long = 0,
-    val headers: List<Pair<String, String>>? = null
+  val url: String,
+  timeOutSegundos: Long = 0,
+  val headers: List<Pair<String, String>>? = null
 ) {
 
   var cliente = GlobalinitClient.init.newBuilder()
-      .callTimeout(timeOutSegundos, TimeUnit.SECONDS)
-      .connectTimeout(timeOutSegundos, TimeUnit.SECONDS)
-      .readTimeout(timeOutSegundos, TimeUnit.SECONDS)
-      .writeTimeout(timeOutSegundos, TimeUnit.SECONDS)
-      .build()
+    .callTimeout(timeOutSegundos, TimeUnit.SECONDS)
+    .connectTimeout(timeOutSegundos, TimeUnit.SECONDS)
+    .readTimeout(timeOutSegundos, TimeUnit.SECONDS)
+    .writeTimeout(timeOutSegundos, TimeUnit.SECONDS)
+    .build()
 
 
   suspend fun get(): RespuestaHttp = withContext(Dispatchers.IO) {
@@ -48,14 +48,16 @@ class PeticionHttp(
 
       cliente.newCall(peticionDelete).execute().use { response ->
         val estatus = EstatusHttp.buscarCodigo(response.code) ?: EstatusHttp.Generic
-        val cuerpo = response.body.string()
+        val cuerpo = response.body.string().ifBlank {
+          if (response.code in 200..299) "" else "La API respondió con el código HTTP ${response.code} (sin detalle)."
+        }
         if (response.code in 200..299) RespuestaHttp.Success(estatus, cuerpo, response.headers)
         else RespuestaHttp.Failure(estatus, cuerpo, response.headers)
       }
     } catch (err: Exception) {
       RespuestaHttp.Failure(
         EstatusHttp.Generic,
-        err.message ?: "no se pudo llevar a cabo la peticion.",
+        err.message?.takeIf { it.isNotBlank() } ?: "no se pudo llevar a cabo la peticion (${err::class.java.simpleName}).",
         Headers.EMPTY
       )
     }

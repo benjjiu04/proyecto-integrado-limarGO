@@ -55,3 +55,13 @@ data class Pagos(
     val estado: String? = null,
     val id: Int? = null
 )
+//la contraseña solo se envia al CREAR un usuario; la API nunca la devuelve.
+@Serializable
+data class Usuarios(
+    val nombre: String,
+    val correo: String,
+    val contraseña: String? = null,
+    val rol: String,
+    val activo: Boolean? = null,
+    val id: Int? = null
+)

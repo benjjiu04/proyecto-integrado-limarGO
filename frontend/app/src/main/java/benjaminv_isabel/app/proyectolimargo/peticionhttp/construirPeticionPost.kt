@@ -37,7 +37,9 @@ suspend inline fun <reified T> construirPeticionPost(clienteInit: OkHttpClient, 
 
             clienteInit.newCall(peticionCompleta).execute().use { respuestaServer ->
                 val estatus = EstatusHttp.buscarCodigo(respuestaServer.code) ?: EstatusHttp.Generic
-                val cuerpo = respuestaServer.body.string()
+                val cuerpo = respuestaServer.body.string().ifBlank {
+                    if (respuestaServer.code in 200..299) "" else "La API respondió con el código HTTP ${respuestaServer.code} (sin detalle)."
+                }
                 val respuesta: RespuestaHttp =
                     //solo los codigos 2xx son exito. un 400 o 500 ahora llega como Failure.
                     if (respuestaServer.code in 200..299) RespuestaHttp.Success(estatus, cuerpo, respuestaServer.headers)
@@ -46,7 +48,7 @@ suspend inline fun <reified T> construirPeticionPost(clienteInit: OkHttpClient, 
             }
         }
         catch (err: Exception){
-            RespuestaHttp.NoResponse(EstatusHttp.Generic, err.message ?: "no se pudo enviar la peticion al servidor.", Headers.EMPTY)
+            RespuestaHttp.NoResponse(EstatusHttp.Generic, err.message?.takeIf { it.isNotBlank() } ?: "no se pudo enviar la peticion al servidor (${err::class.java.simpleName}).", Headers.EMPTY)
         }
     }
 }

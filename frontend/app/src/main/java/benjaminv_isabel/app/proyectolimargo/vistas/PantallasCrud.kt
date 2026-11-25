@@ -489,7 +489,8 @@ fun <T : Any> PantallaCrud(
     var busqueda by remember { mutableStateOf("") }
 
     //solo el administrador puede agregar y eliminar; el asistente solo ve.
-    val puedeEditar = Sesion.esAdmin
+    val puedeCrear = Sesion.puedeEscribir
+    val puedeBorrar = Sesion.puedeEliminar
 
     //valores actuales del formulario (lo elegido o el valor por defecto de cada campo).
     val datosActuales = campos.associate { it.clave to (valores[it.clave] ?: it.valorInicial()) }
@@ -511,17 +512,19 @@ fun <T : Any> PantallaCrud(
     ) {
         item { Encabezado(titulo, "${visibles.size} registros") }
 
-        if (!puedeEditar) {
+        if (!puedeCrear) {
             item { Aviso("Modo solo lectura: su usuario puede ver la información, pero no agregar ni eliminar registros.") }
+        } else if (!puedeBorrar) {
+            item { Aviso("Su usuario puede agregar registros, pero no eliminarlos.") }
         }
 
         //boton que lleva a otro formulario.
-        if (alRegistrar != null && puedeEditar) {
+        if (alRegistrar != null && puedeCrear) {
             item { BotonPrincipal(textoRegistrar) { alRegistrar() } }
         }
 
         //formulario de registro (solo para el administrador).
-        if (campos.isNotEmpty() && puedeEditar) {
+        if (campos.isNotEmpty() && puedeCrear) {
             item {
                 TarjetaFormulario("Nuevo registro") {
                     agruparCampos(campos).forEach { fila ->
@@ -653,7 +656,7 @@ fun <T : Any> PantallaCrud(
                         }
 
                         //el boton de eliminar solo lo ve el administrador.
-                        if (puedeEditar) {
+                        if (puedeBorrar) {
                             TextButton(
                                 onClick = { porBorrar = registro },
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
@@ -844,15 +847,12 @@ fun VistaPagos(
                 viajesId = idDeOpcion(v["viaje"] ?: "", "viaje"),
                 metodo = v.texto("metodo", "Método de pago"),
                 monto = v.entero("monto", "Monto"),
-                estado = v.texto("estado", "Estado del pago")
+                estado = v.texto("estado", "Estado del pago").lowercase()
             )
         },
         resumen = {
             "Viaje ${it.viajesId} · ${CalculoPago.formatear(BigDecimal(it.monto))}" to
                     "${it.metodo} · ${it.fechaPago.enEspanol()} · ${it.estado ?: "-"}"
         },
-        buscarPor = { it.viajesId.toString() },
-        textoBusqueda = "Buscar pago por ID de viaje...",
-        modifier = modifier
-    )
-}
+        buscarPor = { it.viajesId.toString()
+        })}

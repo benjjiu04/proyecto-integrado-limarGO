@@ -12,6 +12,7 @@ import benjaminv_isabel.app.proyectolimargo.serializador.Mantenciones
 import benjaminv_isabel.app.proyectolimargo.serializador.Pagos
 import benjaminv_isabel.app.proyectolimargo.serializador.Vehiculos
 import benjaminv_isabel.app.proyectolimargo.serializador.Viajes
+import benjaminv_isabel.app.proyectolimargo.serializador.Usuarios
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
@@ -43,9 +44,9 @@ abstract class ViewModelCrud<T : Any>(
                 Sesion.cerrar()
                 "Su sesión expiró. Inicie sesión nuevamente."
             }
-            403 -> "Su usuario solo tiene permiso de lectura."
+            403 -> "Su rol no tiene permiso para realizar esta acción."
             else -> respuesta.respuestaBody.ifBlank {
-                respuesta.estatusPeticion.mensaje ?: "La API rechazó la operación (puede que el registro esté en uso)."
+                respuesta.estatusPeticion.mensaje ?: "La API rechazó la operación (código ${respuesta.estatusPeticion.valor}; puede que el registro esté en uso)."
             }
         }
     }
@@ -122,3 +123,5 @@ class ViewModelVehiculos : ViewModelCrud<Vehiculos>("vehiculos", Vehiculos.seria
 class ViewModelMantenciones : ViewModelCrud<Mantenciones>("mantenciones", Mantenciones.serializer(), { it.id })
 class ViewModelViajes : ViewModelCrud<Viajes>("viajes", Viajes.serializer(), { it.id })
 class ViewModelPagos : ViewModelCrud<Pagos>("pagos", Pagos.serializer(), { it.id })
+
+class ViewModelUsuarios : ViewModelCrud<Usuarios>("usuarios", Usuarios.serializer(), { it.id })

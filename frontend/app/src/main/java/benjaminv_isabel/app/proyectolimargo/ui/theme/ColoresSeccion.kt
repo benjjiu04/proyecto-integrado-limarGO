@@ -15,6 +15,8 @@ object ColoresSeccion {
     val Pagos = Color(0xFF5D4037)
 
     val Reportes = Color(0xFF6A1B9A)
+
+    val Usuarios = Color(0xFF37474F)
 }
 
 /** Cambia el color principal del tema solo para el contenido que va adentro. */

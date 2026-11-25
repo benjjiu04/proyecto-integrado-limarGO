@@ -1,5 +1,5 @@
 from dotenv import load_dotenv, get_key
-from requests import post 
+from requests import post, get
 from datetime import datetime
 
 
@@ -8,8 +8,6 @@ def crear_data_pagos() -> None:
   FECHA_HOY = datetime.today().strftime("%Y-%m-%d")
   URL_PAGOS = "https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/pagos"
   URL_AUTH = "https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/api/auth/login"
-
-  load_dotenv()
 
 
   CORREO = get_key("./credenciales.env", "CORREO")
@@ -36,10 +34,10 @@ def crear_data_pagos() -> None:
   }
 
   data_pagos = {
-    "idViaje": 1,
+    "viajesId": 1,
     "monto": 23_463,
     "fechaPago": FECHA_HOY,
-    "metodo": "Debito",
+    "metodo": "efectivo",
     "estado": "pagado"
   }
 
@@ -47,5 +45,5 @@ def crear_data_pagos() -> None:
 
   if respuesta.status_code not in [201, 200, 202, 204]:
     raise Exception(f"no se pudieron guardar los datos." \
-                    f"\ncodigo de estatus: {respuesta.status_code}\n"\
-                    f"mensaje: {respuesta.json()["detail"]}")
+                    f"\ncodigo de estatus: {respuesta.status_code}\n"
+                    f"respuesta: {respuesta.text}")

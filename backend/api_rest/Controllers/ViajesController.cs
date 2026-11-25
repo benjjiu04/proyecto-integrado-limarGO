@@ -18,7 +18,7 @@ namespace api_rest.Controllers {
     private readonly LimarGoContext limarGo = context;
 
     //metodo pare recibir una peticion GET
-    [HttpGet]
+    [HttpGet("{id:int}")]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Viajes>> GetViaje(int? id, string? estado, string? destino,
                                             DateOnly? fecha, decimal? costo) {

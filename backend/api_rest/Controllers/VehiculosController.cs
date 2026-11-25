@@ -4,9 +4,10 @@ using api_rest.DatabaseSQL.Tablas;
 using api_rest.UpdateModels;
 using Azure;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 
 namespace api_rest.Controllers {
@@ -21,9 +22,9 @@ namespace api_rest.Controllers {
 
 
     //metodo pare recibir una peticion GET junto con los filtros opcionales de estado, destino, etc.
-    [HttpGet]
+    [HttpGet("{id:int}")]
     [Authorize(Policy = "PuedeLeerDatos")]
-    public async Task<List<Vehiculos>> GetVehiculo(int? año, string? modelo, string? patente) {
+    public async Task<List<Vehiculos>> GetVehiculo(int? id, int? año, string? modelo, string? patente) {
 
       var vehiculos = limarGo.Vehiculos;
       var query = limarGo.Vehiculos.AsQueryable();
@@ -31,6 +32,10 @@ namespace api_rest.Controllers {
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
       if (año != null) {
         query = query.Where(vehicu => vehicu.Año == año);
+      }
+
+      if (id != null) {
+        query = query.Where(vehicu => vehicu.Id == id);
       }
 
       if (modelo != null) {

@@ -18,7 +18,7 @@ namespace api_rest.Controllers {
 
 
     //metodo pare recibir una peticion GET
-    [HttpGet]
+    [HttpGet("{id:int}")]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Conductores>> GetConductor(int? id, string? nombre, string? rut,
                                                       string? telefono, string? tipo) {

@@ -22,7 +22,7 @@ namespace api_rest.Controllers {
 
 
     //metodo pare recibir una peticion GET.
-    [HttpGet]
+    [HttpGet("{id:int}")]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Mantenciones>> GetMantencion(int? id, decimal? kmMantencion, DateOnly? fecha) {
 

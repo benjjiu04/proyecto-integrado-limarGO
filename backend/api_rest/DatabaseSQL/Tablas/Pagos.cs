@@ -18,7 +18,7 @@ namespace api_rest.DatabaseSQL.Tablas {
 
     [Column("id_viaje")]
     [ForeignKey("Viajes")] //solo lo pongo para ser más explicito en la declaración.
-    public int ViajesId { get; set; }
+    public required int ViajesId { get; set; }
 
     [Column("metodo")]
     public required string Metodo { get; set; }

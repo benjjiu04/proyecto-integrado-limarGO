@@ -51,7 +51,7 @@ data class Pagos(
     val fechaPago: LocalDate,
     val viajesId: Int,
     val metodo: String,
-    val monto: Int,
+    @Serializable(with = BigDecimalSerializer::class) val monto: BigDecimal,
     val estado: String? = null,
     val id: Int? = null
 )

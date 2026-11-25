@@ -846,12 +846,12 @@ fun VistaPagos(
                     ?: throw IllegalArgumentException("Elija una fecha válida."),
                 viajesId = idDeOpcion(v["viaje"] ?: "", "viaje"),
                 metodo = v.texto("metodo", "Método de pago"),
-                monto = v.entero("monto", "Monto"),
+                monto = BigDecimal(v.entero("monto", "Monto")),
                 estado = v.texto("estado", "Estado del pago").lowercase()
             )
         },
         resumen = {
-            "Viaje ${it.viajesId} · ${CalculoPago.formatear(BigDecimal(it.monto))}" to
+            "Viaje ${it.viajesId} · ${CalculoPago.formatear(it.monto)}" to
                     "${it.metodo} · ${it.fechaPago.enEspanol()} · ${it.estado ?: "-"}"
         },
         buscarPor = { it.viajesId.toString()

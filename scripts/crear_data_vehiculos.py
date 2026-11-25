@@ -41,7 +41,7 @@ def crear_data_vehiculos() -> None:
     "estado": "no disponible",
   }
 
-  respuesta = post(URL_VEHICULOS, headers=headers)
+  respuesta = post(URL_VEHICULOS, json=data_vehiculos, headers=headers)
 
   if respuesta.status_code not in [200, 201, 204]:
     raise Exception(f"no se pudo llevar a cabo la operacion.\ncodigo de estatus: {respuesta.status_code}")

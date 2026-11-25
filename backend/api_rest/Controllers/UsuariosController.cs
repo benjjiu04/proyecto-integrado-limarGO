@@ -62,6 +62,24 @@ namespace api_rest.Controllers {
     }
 
 
+    // 2. Un solo pago por id: GET /pagos/5
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<ActionResult<Usuarios>> GetUsuario(int id) {
+
+      var usuario = await limarGo.Usuarios.FindAsync(id);
+
+      if (usuario == null) {
+        return Problem(title: "Usuario no encontrado",
+                       detail: $"El usuario con el id {id} no fue encontrado.",
+                       instance: $"/usuarios/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      return usuario;
+    }
+
+
     [HttpPost]
     [Authorize(Roles = "admin")]
     public async Task<ActionResult<Usuarios>> PostUsuario(Usuarios usuario) {

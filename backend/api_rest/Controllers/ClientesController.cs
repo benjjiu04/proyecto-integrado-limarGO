@@ -22,7 +22,7 @@ namespace api_rest.Controllers {
 
 
     //metodo pare recibir una peticion GET
-    [HttpGet("{id:int}")]
+    [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
 
     public async Task<List<Clientes>> GetCliente(int? id, string? nombre, string? direccion) {
@@ -47,6 +47,24 @@ namespace api_rest.Controllers {
       return await
           query
               .ToListAsync();
+    }
+
+
+    // 2. Un solo pago por id: GET /pagos/5
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<ActionResult<Clientes>> GetCliente(int id) {
+
+      var cliente = await limarGo.Clientes.FindAsync(id);
+
+      if (cliente == null) {
+        return Problem(title: "Cliente no encontrado",
+                       detail: $"El cliente con el id {id} no fue encontrado.",
+                       instance: $"/clientes/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      return cliente;
     }
 
 

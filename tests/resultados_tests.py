@@ -11,12 +11,12 @@ from scripts import (crear_data_vehiculos,
                     crear_data_pagos,
                     crear_data_conductores)
 
-crear_data_pagos.crear_data_pagos()
-crear_data_viajes.crear_data_viajes()
-crear_data_mantenciones.crear_data_mantenciones()
 crear_data_clientes.crear_data_clientes()
-crear_data_vehiculos.crear_data_vehiculos()
 crear_data_conductores.crear_data_conductores()
+crear_data_vehiculos.crear_data_vehiculos()
+crear_data_viajes.crear_data_viajes()
+crear_data_pagos.crear_data_pagos()
+crear_data_mantenciones.crear_data_mantenciones()
 
 cargador_tests = TestLoader()
 suite = cargador_tests.discover(start_dir="tests")

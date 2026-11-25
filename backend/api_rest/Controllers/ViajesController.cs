@@ -18,7 +18,7 @@ namespace api_rest.Controllers {
     private readonly LimarGoContext limarGo = context;
 
     //metodo pare recibir una peticion GET
-    [HttpGet("{id:int}")]
+    [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Viajes>> GetViaje(int? id, string? estado, string? destino,
                                             DateOnly? fecha, decimal? costo) {
@@ -50,6 +50,24 @@ namespace api_rest.Controllers {
       return await
         query.ToListAsync();
 
+    }
+
+
+    // 2. un solo viaje por id: GET /viaje/5
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<ActionResult<Viajes>> GetViaje(int id) {
+
+      var viaje = await limarGo.Viajes.FindAsync(id);
+
+      if (viaje == null) {
+        return Problem(title: "Viaje no encontrado",
+                       detail: $"El viaje con el id {id} no fue encontrado.",
+                       instance: $"/viajes/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      return viaje;
     }
 
 

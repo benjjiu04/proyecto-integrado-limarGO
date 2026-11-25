@@ -19,11 +19,10 @@ namespace api_rest.Controllers {
     private readonly LimarGoContext limarGo = context;
 
     //metodo pare recibir una peticion GET
-    [HttpGet("{id:int}")]
+    [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Pagos>> GetPago(int? id, int? monto, string? metodo) {
 
-      var pagos = limarGo.Pagos;
       var query = limarGo.Pagos.AsQueryable();
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
@@ -33,17 +32,38 @@ namespace api_rest.Controllers {
 
 
       if (monto != null) {
-        query = pagos.Where(pagos => pagos.Monto == monto);
+        query = query.Where(pagos => pagos.Monto == monto);
       }
 
       if (metodo != null) {
-        query = pagos.Where(vehiculo => vehiculo.Metodo == metodo);
+        query = query.Where(vehiculo => vehiculo.Metodo == metodo);
 
       }
 
       return await
           query
               .ToListAsync();
+    }
+
+
+
+    // 2. un solo pago por id: GET /pagos/5
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<ActionResult<Pagos>> GetPago(int id)
+    {
+
+      var pago = await limarGo.Pagos.FindAsync(id);
+
+      if (pago == null)
+      {
+        return Problem(title: "Pago no encontrado",
+                       detail: $"El pago con el id {id} no fue encontrado.",
+                       instance: $"/pagos/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      return pago;
     }
 
 
@@ -92,7 +112,7 @@ namespace api_rest.Controllers {
       limarGo.Pagos.Add(pago);          // 1. marca el objeto como pendiente
       await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
 
-      return CreatedAtAction(nameof(pago), new { id = pago.Id }, pago);
+      return CreatedAtAction(nameof(GetPago), new { id = pago.Id }, pago);
     }
 
     //se utiliza el metodo GetViaje para obtener el pago segun el id, y luego eliminarlo con la instancia de limarGoContext.

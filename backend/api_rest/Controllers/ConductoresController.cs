@@ -18,7 +18,7 @@ namespace api_rest.Controllers {
 
 
     //metodo pare recibir una peticion GET
-    [HttpGet("{id:int}")]
+    [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Conductores>> GetConductor(int? id, string? nombre, string? rut,
                                                       string? telefono, string? tipo) {
@@ -54,6 +54,23 @@ namespace api_rest.Controllers {
               .ToListAsync();
     }
 
+
+    // 2. Un solo pago por id: GET /pagos/5
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<ActionResult<Conductores>> GetConductor(int id) {
+
+      var conductor = await limarGo.Conductores.FindAsync(id);
+
+      if (conductor == null) {
+        return Problem(title: "Conductor no encontrado",
+                       detail: $"El conductor con el id {id} no fue encontrado.",
+                       instance: $"/conductores/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      return conductor;
+    }
 
 
     [HttpPost]

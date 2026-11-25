@@ -1,8 +1,10 @@
 from dotenv import load_dotenv, get_key
 from requests import post 
+from datetime import date
 
 def crear_data_mantenciones() -> None:
 
+  FECHA_HOY = date.today().strftime("%Y-%m-%d")
   URL_MANTENCIONES = "https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/mantenciones"
   URL_AUTH = "https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/api/auth/login"
 
@@ -34,7 +36,7 @@ def crear_data_mantenciones() -> None:
 
   data_mantenciones = {
     "vehiculosId": 1,
-    "fecha": 23_463,
+    "fecha": FECHA_HOY,
     "kmMantencion": 2_500,
     "piezasCambiadas": "aceites y ruedas",
     "observaciones": "ninguna"

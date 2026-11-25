@@ -22,7 +22,7 @@ namespace api_rest.Controllers {
 
 
     //metodo pare recibir una peticion GET junto con los filtros opcionales de estado, destino, etc.
-    [HttpGet("{id:int}")]
+    [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Vehiculos>> GetVehiculo(int? id, int? año, string? modelo, string? patente) {
 
@@ -51,6 +51,24 @@ namespace api_rest.Controllers {
       return await
           query
               .ToListAsync();
+    }
+
+
+    // 2. un solo vehiculo por id: GET /vehiculos/5
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<ActionResult<Vehiculos>> GetVehiculo(int id) {
+
+      var vehiculo = await limarGo.Vehiculos.FindAsync(id);
+
+      if (vehiculo == null) {
+        return Problem(title: "Vehiculo no encontrado",
+                       detail: $"El vehiculo con el id {id} no fue encontrado.",
+                       instance: $"/vehiculos/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      return vehiculo;
     }
 
 

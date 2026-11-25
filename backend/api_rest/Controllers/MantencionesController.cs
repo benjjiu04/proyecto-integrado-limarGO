@@ -22,7 +22,7 @@ namespace api_rest.Controllers {
 
 
     //metodo pare recibir una peticion GET.
-    [HttpGet("{id:int}")]
+    [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
     public async Task<List<Mantenciones>> GetMantencion(int? id, decimal? kmMantencion, DateOnly? fecha) {
 
@@ -45,6 +45,26 @@ namespace api_rest.Controllers {
       return await
           query
           .ToListAsync();
+    }
+
+
+    // una sola mantencion por id: GET /mantencion/5
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = "PuedeLeerDatos")]
+    public async Task<ActionResult<Mantenciones>> GetMantencion(int id)
+    {
+
+      var mantencion = await limarGo.Mantenciones.FindAsync(id);
+
+      if (mantencion == null)
+      {
+        return Problem(title: "Mantencion no encontrada",
+                       detail: $"La mantencion con el id {id} no fue encontrado.",
+                       instance: $"/mantenciones/{id}",
+                       statusCode: StatusCodes.Status404NotFound);
+      }
+
+      return mantencion;
     }
 
 
@@ -80,7 +100,7 @@ namespace api_rest.Controllers {
       limarGo.Mantenciones.Add(mantencion);          // 1. marca el objeto como pendiente
       await limarGo.SaveChangesAsync();   // 2. ejecuta el INSERT en la base
 
-      return CreatedAtAction(nameof(mantencion), new { id = mantencion.Id }, mantencion);
+      return CreatedAtAction(nameof(GetMantencion), new { id = mantencion.Id }, mantencion);
     }
 
 

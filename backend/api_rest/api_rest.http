@@ -1,0 +1,10 @@
+@api_rest_HostAddress = http://localhost:5081
+
+POST {{api_rest_HostAddress}}/api/auth/login
+
+
+###
+
+GET {{api_rest_HostAddress}}/viajes?
+
+###

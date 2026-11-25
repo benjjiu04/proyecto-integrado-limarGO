@@ -1,117 +1,118 @@
 package benjaminv_isabel.app.proyectolimargo.vistas
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import benjaminv_isabel.app.proyectolimargo.ViewModelClientes
+import benjaminv_isabel.app.proyectolimargo.ViewModelConductores
+import benjaminv_isabel.app.proyectolimargo.ViewModelVehiculos
+import benjaminv_isabel.app.proyectolimargo.ViewModelViajes
+import benjaminv_isabel.app.proyectolimargo.serializador.Viajes
+import benjaminv_isabel.app.proyectolimargo.utilidades.CalculoPago
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.parseOrNull
+import java.math.BigDecimal
 
-import benjaminv.libs.peticion_http.PeticionHttp
-import benjaminv_isabel.app.proyectolimargo.minus
+/** Viajes: formulario arriba (con costo automatico) y lista abajo, como las demas pantallas. */
+@Composable
+fun VistaViajes(
+  modifier: Modifier = Modifier,
+  vm: ViewModelViajes = viewModel(),
+  clientes: ViewModelClientes = viewModel(),
+  conductores: ViewModelConductores = viewModel(),
+  vehiculos: ViewModelVehiculos = viewModel()
+) {
+  //al abrir la pantalla se actualizan las listas para los menus.
+  LaunchedEffect(Unit) {
+    clientes.cargar()
+    conductores.cargar()
+    vehiculos.cargar()
+  }
 
-class VistaViajes {
+  val opcionesCliente = clientes.items.map { "#${it.id ?: 0} ${it.nombre}" }
+  val opcionesConductor = conductores.items.map { "#${it.id ?: 0} ${it.nombre} · ${it.rut}" }
+  val opcionesVehiculo = vehiculos.items.map { "#${it.id ?: 0} ${it.patente} · ${it.marca} ${it.modelo}" }
 
-  companion object {
+  PantallaCrud(
+    titulo = "Viajes",
+    vm = vm,
+    campos = listOf(
+      campoOpciones("cliente", "Cliente", opcionesCliente),
+      campoOpciones("conductor", "Conductor", opcionesConductor),
+      campoOpciones("vehiculo", "Vehículo", opcionesVehiculo),
+      CampoForm("kmIda", "Km de ida", "EJ: 22.32", mitad = true),
+      CampoForm("kmVuelta", "Km de vuelta", "EJ: 12.2", mitad = true),
+      CampoForm("destino", "Destino"),
+      campoFecha("fecha", "Fecha", mitad = true),
+      campoHora("hora", "Hora", mitad = true)
+    ),
+    extraFormulario = { datos -> CostoViaje(datos) },
+    construir = { v ->
+      val ida = v.decimal("kmIda", "Km de ida")
+      val vuelta = v.decimal("kmVuelta", "Km de vuelta")
 
-    //variables globales para los textos.
-    private val tamañoNormal: TextUnit = 18.sp
-    private val tamañoTitulo = 28.sp
-    private val tamañoSubtitulo = tamañoTitulo - 5.sp
-    private val espacioWidgets = 15.dp
+      Viajes(
+        costo = CalculoPago.calcular(ida, vuelta),
+        destino = v.texto("destino", "Destino"),
+        kmIda = ida,
+        kmVuelta = vuelta,
+        fecha = LocalDate.parseOrNull(v.texto("fecha", "Fecha"))
+          ?: throw IllegalArgumentException("Elija una fecha válida."),
+        hora = LocalTime.parseOrNull(v.texto("hora", "Hora"))
+          ?: throw IllegalArgumentException("Elija una hora válida."),
+        clientesId = idDeOpcion(v["cliente"] ?: "", "cliente"),
+        conductoresId = idDeOpcion(v["conductor"] ?: "", "conductor"),
+        vehiculosId = idDeOpcion(v["vehiculo"] ?: "", "vehículo")
+      )
+    },
+    resumen = {
+      val fecha = it.fecha.toString().split("-").reversed().joinToString("/")
+      "${it.destino} · $fecha" to
+              "Cliente ${it.clientesId} · Conductor ${it.conductoresId} · Vehículo ${it.vehiculosId}\n" +
+              "${it.hora} · ${it.kmIda} + ${it.kmVuelta} km · ${CalculoPago.formatear(it.costo)} · ${it.estado ?: "-"}"
+    },
+    buscarPor = { it.destino },
+    textoBusqueda = "Buscar viaje por destino...",
+    modifier = modifier
+  )
+}
 
+/** Tarjeta que muestra el costo mientras se escriben los kilometros: (ida + vuelta) x $900. */
+@Composable
+private fun CostoViaje(datos: Map<String, String>) {
+  val ida = (datos["kmIda"] ?: "").trim().replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
+  val vuelta = (datos["kmVuelta"] ?: "").trim().replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
+  val costo = CalculoPago.calcular(ida, vuelta)
 
-    @Composable
-    fun RegistrarViaje(modifier: Modifier = Modifier) {
-
-      Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-      ) {
-
-        //no olvidar convertirlo a un float o double!
-        var kmIda: String by remember { mutableStateOf("") }
-        var kmVuelta: String by remember { mutableStateOf("") }
-
-        var mensajeError: String by remember { mutableStateOf("") }
-
-        Text(
-          text = "Bienvenido! Registre su viaje aquí abajo",
-          color = Color.Black,
-          textAlign = TextAlign.Center,
-          fontSize = tamañoTitulo,
-        )
-
-        TextField(
-          state = rememberTextFieldState(kmIda),
-          placeholder = {Text(text = "EJ: 22.32")},
-          label = {
-            Text(text = "Ingrese los kilometros de ida",
-                 textAlign = TextAlign.Center,
-                 fontSize = tamañoNormal)
-                  },
-        )
-
-        Spacer(Modifier.height(espacioWidgets))
-
-        TextField(
-          label = {
-            Text(text =  "Ingrese los kilometros de vuelta",
-            fontSize = tamañoNormal)
-          },
-          placeholder = { Text(text = "EJ: 12.213") },
-          state = rememberTextFieldState(kmVuelta)
-        )
-
-        Spacer(Modifier.height(espacioWidgets))
-
-        //texto en donde ira el mensaje de error cuando se ingresen datos invalidos.
-        Text(
-          text = mensajeError,
-          color = Color.Red,
-          fontSize = tamañoNormal,
-          fontWeight = FontWeight.Bold
-        )
-
-        Spacer(Modifier.height(espacioWidgets))
-
-        //boton para hacer la llamada a la api y registrar los datos.
-        Button(
-          content = { Text(text = "Guardar registro") },
-          colors = ButtonColors(Color.Magenta, Color.White,
-            Color.Gray, Color.Gray),
-          onClick = {
-            if (kmVuelta.isEmpty() || kmIda.isEmpty()){
-              mensajeError = "Porfavor escriba algo"
-            }
-          }
-
-        )
-
-      }
-    }
-
-
+  Column(
+    modifier = Modifier
+      .fillMaxWidth()
+      .fondoDegradado()
+      .padding(16.dp)
+  ) {
+    Text(
+      text = "Costo del viaje",
+      style = MaterialTheme.typography.titleMedium,
+      color = Color.White
+    )
+    Text(
+      text = CalculoPago.formatear(costo),
+      style = MaterialTheme.typography.headlineLarge,
+      color = Color.White
+    )
+    Text(
+      text = "(ida + vuelta) × \$900 por kilómetro",
+      style = MaterialTheme.typography.bodyMedium,
+      color = Color.White.copy(alpha = 0.9f)
+    )
   }
 }

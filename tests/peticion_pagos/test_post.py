@@ -60,7 +60,7 @@ data_monto_invalido = {
 data_fecha_invalida = {
 
   "viajesId": 1,
-  "monto": -1,
+  "monto": 1000,
   "fechaPago": fecha_invalida_string,
   "metodo": "debito",
   "estado": "pendiente",

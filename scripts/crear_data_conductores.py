@@ -34,7 +34,7 @@ def crear_data_conductores() -> None:
   }
 
   usados: set[str] = set()
-  
+
   data_conductores = {
     "nombre": "Juan",
     "rut": generar_rut_random(usados),
@@ -48,4 +48,5 @@ def crear_data_conductores() -> None:
   if respuesta.status_code not in [201, 200, 202, 204]:
     raise Exception(f"no se pudieron guardar los datos." \
                     f"\ncodigo de estatus: {respuesta.status_code}\n"\
-                    f"mensaje: {respuesta.json()["detail"]}")
+                    f"mensaje: {respuesta.text}\n"\
+                    f"{respuesta.content}")

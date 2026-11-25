@@ -1,5 +1,6 @@
 from requests import post
 from dotenv import load_dotenv, get_key
+from scripts.helper.patente_random import patente_random
 
 import unittest
 
@@ -34,7 +35,7 @@ headers = {
 # no se pueden repetir las patentes!
 data = {
   "marca": "Hyundai",
-  "patente": "A22-VCA",
+  "patente": patente_random(),
   "modelo": "e",
   "año": 2020,
   "kmActual": -1,
@@ -44,7 +45,7 @@ data = {
 
 data_valida = {
   "marca": "Hyundai",
-  "patente": "A22-VCA",
+  "patente": patente_random(),
   "modelo": "eiueiu",
   "año": 2020,
   "kmActual": 12.32,
@@ -60,7 +61,7 @@ class TestPost(unittest.TestCase):
     detalles_mensaje: str | None = respuesta.json().get("detail")
     detalles_mensaje if detalles_mensaje is not None else ""
 
-    self.assertEqual("Los kilometros NO pueden ser menor a 0.", respuesta.text, detalles_mensaje)
+    self.assertEqual("Los kilometros NO pueden ser menor a 0.", detalles_mensaje)
 
 
   def test_post_valido(self):

@@ -1,6 +1,7 @@
 from dotenv import load_dotenv, get_key
 from requests import post 
 from datetime import datetime
+from scripts.helper.patente_random import patente_random
 
 def crear_data_vehiculos() -> None:
 
@@ -34,8 +35,8 @@ def crear_data_vehiculos() -> None:
   }
 
   data_vehiculos = {
-    
-    "patente": "ADB-125",
+
+    "patente": patente_random(),
     "marca": "Toyota",
     "modelo": "Toyota 123",
     "año": "2004",

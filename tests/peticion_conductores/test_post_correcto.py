@@ -1,12 +1,13 @@
 from unittest import TestCase
 from requests import post
 from dotenv import load_dotenv, get_key
+from scripts.generar_rut_random import generar_rut_random
 
 load_dotenv()
-
+e = set()
 data = {
   "nombre": "Isabel",
-  "rut": "12350294-9",
+  "rut": generar_rut_random(e),
   "telefono": "+56 9 2824 1711",
   "activo": True,
   "tipo": "fijo",
@@ -36,4 +37,4 @@ class PeticionesConductores(TestCase):
 
 
     respuesta = post("https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/conductores", json=data, headers=headers)
-    self.assertEqual(201, respuesta.status_code, respuesta.json()["detail"])
+    self.assertEqual(201, respuesta.status_code)

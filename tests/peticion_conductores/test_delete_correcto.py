@@ -20,7 +20,7 @@ payload = {
 TOKEN: dict = post("https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/api/auth/login", json=payload, headers={"Accept": "application/json",
                                                                                                                         "Content-Type": "application/json"}).json()
 
-if TOKEN.get("detail") is None:
+if TOKEN.get("token") is None:
   raise Exception("no se pudo obtener el token. asegurese de haber escrito bien sus credenciales.")
 
 class PeticionesConductores(TestCase):

@@ -183,7 +183,7 @@ namespace api_rest.Controllers {
       }
 
       if (modeloPagosTemp.Monto != null) {
-        pagoEncontrado.Monto = (int)modeloPagosTemp.Monto;
+        pagoEncontrado.Monto = (Decimal)modeloPagosTemp.Monto;
       }
 
       if (modeloPagosTemp.ViajesId != null) {

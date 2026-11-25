@@ -1,0 +1,21 @@
+resultados: 
+
+tests ejecutados: 17
+fecha y hora de la ejecucion: [25-11-2026 12:56:05]
+total de errores: (7)
+------------------------------------------------------------
+
+resultados: 
+
+tests ejecutados: 17
+fecha y hora de la ejecucion: [25-11-2026 13:06:21]
+total de errores: (4)
+------------------------------------------------------------
+
+resultados: 
+
+tests ejecutados: 20
+fecha y hora de la ejecucion: [25-11-2026 13:17:27]
+total de errores: (6)
+------------------------------------------------------------
+

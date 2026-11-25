@@ -23,7 +23,7 @@ suite = cargador_tests.discover(start_dir="tests")
 
 stdio = StringIO()
 
-archivo_resultado = open("./resultados_tests/resultados_tests_tablas_conductores.txt", "a", encoding="utf-8", newline='\n')
+archivo_resultado = open("./resultados_tests/resultados_tests.txt", "a", encoding="utf-8", newline='\n')
 archivo_resultado.write("resultados: \n\n")
 
 # escribe en el buffer del STDIO.
@@ -40,8 +40,8 @@ archivo_resultado.write(f"fecha y hora de la ejecucion: [{fecha_hora_ejecucion}]
 archivo_resultado.write(f"total de errores: ({len(errs)})\n")
 archivo_resultado.write(f"{'-' * 60}\n\n")
 
-archivo_errores = open("./resultados_tests/archivo_errores_test_tabla_conductores.txt", "a", encoding="utf-8", newline='\n')
-archivo_errores.write(f"fecha: [{fecha_hora_ejecucion}]\n\n")
+archivo_errores = open("./resultados_tests/archivo_errores_tests.txt", "a", encoding="utf-8", newline='\n')
+archivo_errores.write(f"\nfecha: [{fecha_hora_ejecucion}]\n\n")
 
 
 
@@ -51,6 +51,7 @@ for failure, error in errs:
   archivo_errores.write(f"{error}\n")
 
 archivo_errores.write("-" * 150)
+
 
 # se cierra el archivo para no gastar memoria ram .
 archivo_resultado.close()

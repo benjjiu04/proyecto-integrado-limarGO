@@ -24,7 +24,7 @@ namespace api_rest.DatabaseSQL.Tablas {
     public required string Metodo { get; set; }
 
     [Column("monto")]
-    public required int Monto { get; set; }
+    public required Decimal Monto { get; set; }
 
     [Column("estado")]
     public string? Estado { get; set; } //contiene un valor por defecto asi que no se le pone required.

@@ -43,11 +43,9 @@ data_invalida_post_4 ={
 CORREO = get_key("./credenciales.env", "CORREO")
 CONTRASEÑA = get_key("./credenciales.env", "CONTRASEÑA")
 
-print(CONTRASEÑA)
-print(CORREO)
 
 if CORREO is None or CONTRASEÑA is None:
-  raise Exception("el correo y la contrasñea no se encontraron.")
+  raise Exception("el correo o la contraseña no se encontraron.")
 
 
 payload = {
@@ -58,9 +56,8 @@ payload = {
 
 TOKEN: dict = post("https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/api/auth/login", headers={"Accept": "application/json", "Content-Type": "application/json"}, json=payload).json()
 
-if TOKEN.get("detail") is None:
+if TOKEN.get("token") is None:
   
-  print(f"{TOKEN}\n")
   raise Exception("no se pudo obtener el token. asegurate de haber puesto bien las credenciales")
 
 headers = {

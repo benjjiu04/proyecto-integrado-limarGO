@@ -46,4 +46,5 @@ def crear_data_pagos() -> None:
   if respuesta.status_code not in [201, 200, 202, 204]:
     raise Exception(f"no se pudieron guardar los datos." \
                     f"\ncodigo de estatus: {respuesta.status_code}\n"
-                    f"respuesta: {respuesta.text}")
+                    f"respuesta: {respuesta.text}\n"
+                    f"{respuesta.text}")

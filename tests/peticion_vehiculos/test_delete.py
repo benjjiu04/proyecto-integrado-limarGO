@@ -20,7 +20,7 @@ payload = {
   "contraseña": CONTRASEÑA
 }
 
-TOKEN = post(URL_AUTH, headers={"Accept": "application/json",
+TOKEN = post(URL_AUTH, json=payload,headers={"Accept": "application/json",
                                 "Content-Type": "application/json"})
 
 if TOKEN.json().get("token") is None:

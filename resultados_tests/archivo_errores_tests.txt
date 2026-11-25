@@ -1,0 +1,182 @@
+fecha: [25-11-2026 12:56:05]
+
+test_fecha_invalida (peticion_pagos.test_post.TestPostInvalidoPagos.test_fecha_invalida)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_pagos\test_post.py", line 110, in test_fecha_invalida
+    self.assertEqual(mensaje_err.get("detail"), "La fecha no puede ser mayor a la de ahora.")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'El monto NO puede ser menor o igual a 0.' != 'La fecha no puede ser mayor a la de ahora.'
+- El monto NO puede ser menor o igual a 0.
++ La fecha no puede ser mayor a la de ahora.
+
+
+test_post_incorrecto (peticion_vehiculos.test_post.TestPost.test_post_incorrecto)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_vehiculos\test_post.py", line 64, in test_post_incorrecto
+    self.assertEqual("Los kilometros NO pueden ser menor a 0.", respuesta.text, detalles_mensaje)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Los kilometros NO pueden ser menor a 0.' != '{"type":"https://tools.ietf.org/html/rfc9[203 chars]00"}'
+- Los kilometros NO pueden ser menor a 0.
++ {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"Kilometros invalidos","status":400,"detail":"Los kilometros NO pueden ser menor a 0.","instance":"/vehiculos","traceId":"00-8c66046ee86cd6bbf217c55ffd878a9f-8389f9786401cbc3-00"}
+ : Los kilometros NO pueden ser menor a 0.
+ 
+
+test_fecha_invalida (peticion_viajes.test_post.TestPostInvalidoViajes.test_fecha_invalida)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_viajes\test_post.py", line 128, in test_fecha_invalida
+    self.assertEqual(mensaje_err.get("detail"), f"La fecha '{data_fecha_invalida.get("fecha")}' no puede ser una fecha futura.")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "La fecha '11/26/2026' no puede ser una fecha futura." != "La fecha '2026-11-26' no puede ser una fecha futura."
+- La fecha '11/26/2026' no puede ser una fecha futura.
+?           ------
++ La fecha '2026-11-26' no puede ser una fecha futura.
+?               ++++++
+
+
+peticion_conductores.test_delete_correcto (unittest.loader._FailedTest.peticion_conductores.test_delete_correcto)
+ImportError: Failed to import test module: peticion_conductores.test_delete_correcto
+Traceback (most recent call last):
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 426, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 367, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_delete_correcto.py", line 24, in <module>
+    raise Exception("no se pudo obtener el token. asegurese de haber escrito bien sus credenciales.")
+Exception: no se pudo obtener el token. asegurese de haber escrito bien sus credenciales.
+
+
+test_peticion_correcta (peticion_conductores.test_post_correcto.PeticionesConductores.test_peticion_correcta)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_post_correcto.py", line 40, in test_peticion_correcta
+    self.assertEqual(201, respuesta.status_code, respuesta.json()["detail"])
+                                                 ~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'detail'
+
+peticion_conductores.test_post_invalido (unittest.loader._FailedTest.peticion_conductores.test_post_invalido)
+ImportError: Failed to import test module: peticion_conductores.test_post_invalido
+Traceback (most recent call last):
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 426, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 367, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_post_invalido.py", line 64, in <module>
+    raise Exception("no se pudo obtener el token. asegurate de haber puesto bien las credenciales")
+Exception: no se pudo obtener el token. asegurate de haber puesto bien las credenciales
+
+
+peticion_vehiculos.test_delete (unittest.loader._FailedTest.peticion_vehiculos.test_delete)
+ImportError: Failed to import test module: peticion_vehiculos.test_delete
+Traceback (most recent call last):
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 426, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 367, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_vehiculos\test_delete.py", line 27, in <module>
+    raise Exception("no se pudo obtener el token.")
+Exception: no se pudo obtener el token.
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------fecha: [25-11-2026 13:06:21]
+
+test_fecha_invalida (peticion_pagos.test_post.TestPostInvalidoPagos.test_fecha_invalida)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_pagos\test_post.py", line 110, in test_fecha_invalida
+    self.assertEqual(mensaje_err.get("detail"), "La fecha no puede ser mayor a la de ahora.")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'El monto NO puede ser menor o igual a 0.' != 'La fecha no puede ser mayor a la de ahora.'
+- El monto NO puede ser menor o igual a 0.
++ La fecha no puede ser mayor a la de ahora.
+
+
+test_fecha_invalida (peticion_viajes.test_post.TestPostInvalidoViajes.test_fecha_invalida)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_viajes\test_post.py", line 128, in test_fecha_invalida
+    self.assertEqual(mensaje_err.get("detail"), f"La fecha '{data_fecha_invalida.get("fecha")}' no puede ser una fecha futura.")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "La fecha '11/26/2026' no puede ser una fecha futura." != "La fecha '2026-11-26' no puede ser una fecha futura."
+- La fecha '11/26/2026' no puede ser una fecha futura.
+?           ------
++ La fecha '2026-11-26' no puede ser una fecha futura.
+?               ++++++
+
+
+peticion_conductores.test_delete_correcto (unittest.loader._FailedTest.peticion_conductores.test_delete_correcto)
+ImportError: Failed to import test module: peticion_conductores.test_delete_correcto
+Traceback (most recent call last):
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 426, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 367, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_delete_correcto.py", line 24, in <module>
+    raise Exception("no se pudo obtener el token. asegurese de haber escrito bien sus credenciales.")
+Exception: no se pudo obtener el token. asegurese de haber escrito bien sus credenciales.
+
+
+peticion_conductores.test_post_invalido (unittest.loader._FailedTest.peticion_conductores.test_post_invalido)
+ImportError: Failed to import test module: peticion_conductores.test_post_invalido
+Traceback (most recent call last):
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 426, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\eduar\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 367, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_post_invalido.py", line 64, in <module>
+    raise Exception("no se pudo obtener el token. asegurate de haber puesto bien las credenciales")
+Exception: no se pudo obtener el token. asegurate de haber puesto bien las credenciales
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------
+fecha: [25-11-2026 13:17:27]
+
+test_delete_valido (peticion_conductores.test_delete_correcto.PeticionesConductores.test_delete_valido)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_delete_correcto.py", line 39, in test_delete_valido
+    self.assertEqual(204, respuesta.status_code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 204 != 401
+
+test_fecha_invalida (peticion_viajes.test_post.TestPostInvalidoViajes.test_fecha_invalida)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_viajes\test_post.py", line 128, in test_fecha_invalida
+    self.assertEqual(mensaje_err.get("detail"), f"La fecha '{data_fecha_invalida.get("fecha")}' no puede ser una fecha futura.")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "La fecha '11/26/2026' no puede ser una fecha futura." != "La fecha '2026-11-26' no puede ser una fecha futura."
+- La fecha '11/26/2026' no puede ser una fecha futura.
+?           ------
++ La fecha '2026-11-26' no puede ser una fecha futura.
+?               ++++++
+
+
+test_post_invalido_nombre_vacio (peticion_conductores.test_post_invalido.PeticionesConductores.test_post_invalido_nombre_vacio)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_post_invalido.py", line 86, in test_post_invalido_nombre_vacio
+    self.assertEqual("El nombre del conductor NO puede estar vacio", respuesta.json()["detail"])
+                                                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'detail'
+
+test_post_invalido_rut (peticion_conductores.test_post_invalido.PeticionesConductores.test_post_invalido_rut)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_post_invalido.py", line 74, in test_post_invalido_rut
+    self.assertEqual("El rut es invalido, asegurese de enviar uno valido.", respuesta.json()["detail"])
+                                                                            ~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'detail'
+
+test_post_invalido_rut_repetido (peticion_conductores.test_post_invalido.PeticionesConductores.test_post_invalido_rut_repetido)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_post_invalido.py", line 92, in test_post_invalido_rut_repetido
+    self.assertEqual("Porfavor no ingrese un rut que ya ha sido ingresado.", respuesta.json()["detail"])
+                                                                             ~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'detail'
+
+test_post_invalido_rut_vacio (peticion_conductores.test_post_invalido.PeticionesConductores.test_post_invalido_rut_vacio)
+Traceback (most recent call last):
+  File "C:\Users\eduar\Documentos\proyecto_limarGO\tests\peticion_conductores\test_post_invalido.py", line 80, in test_post_invalido_rut_vacio
+    self.assertEqual("NO puede dejar vacio el rut del conductor.", respuesta.json()["detail"])
+                                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'detail'
+
+------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -36,11 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import benjaminv_isabel.app.proyectolimargo.Sesion
-import benjaminv_isabel.app.proyectolimargo.ViewModelClientes
-import benjaminv_isabel.app.proyectolimargo.ViewModelConductores
-import benjaminv_isabel.app.proyectolimargo.ViewModelPagos
-import benjaminv_isabel.app.proyectolimargo.ViewModelVehiculos
-import benjaminv_isabel.app.proyectolimargo.ViewModelViajes
 import benjaminv_isabel.app.proyectolimargo.ui.theme.ColoresSeccion
 
 //destino de la pantalla "Cambiar contraseña" (la usa MainActivity).
@@ -182,7 +177,7 @@ fun PantallaInicio(
             )
         }
 
-        items(opciones) { opcion ->
+        items(menu) { opcion ->
             TarjetaMenu(opcion, alElegir)
         }
     }

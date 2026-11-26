@@ -1,10 +1,12 @@
-package benjaminv_isabel.app.proyectolimargo
+package benjaminv_isabel.app.proyectolimargo.vistas
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import benjaminv_isabel.app.proyectolimargo.ApiClient
+import benjaminv_isabel.app.proyectolimargo.Sesion
 import benjaminv_isabel.app.proyectolimargo.peticionhttp.RespuestaHttp
 import benjaminv_isabel.app.proyectolimargo.serializador.Clientes
 import benjaminv_isabel.app.proyectolimargo.serializador.Conductores
@@ -17,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 
 /**
  * ruta: parte de la url despues de la base ("clientes", "vehiculos"...).
@@ -59,7 +62,10 @@ abstract class ViewModelCrud<T : Any>(
                 val respuesta = ApiClient.peticion(ruta).get()
 
                 if (respuesta is RespuestaHttp.Success) {
-                    items = json.decodeFromString(ListSerializer(serializador), respuesta.respuestaBody)
+                  val raiz = json.parseToJsonElement(respuesta.respuestaBody)
+                      // si la API envuelve la lista en {"data": [...]}, se usa esa parte
+                  val lista = if (raiz is JsonObject) raiz["data"] ?: raiz else raiz
+                  items = json.decodeFromJsonElement(ListSerializer(serializador), lista)
                 } else {
                     mensaje = textoError(respuesta)
                 }

@@ -6,8 +6,8 @@
   public class FilterPagos {
     public DateOnly? FechaPago { get; set; }
     public int? Id { get; set; }
-    public required int ViajesId { get; set; }
-    public required string Metodo { get; set; }
+    public int? ViajesId { get; set; }
+    public string? Metodo { get; set; }
     public string? Estado { get; set; }
 
     public Decimal? Monto { get; set; }

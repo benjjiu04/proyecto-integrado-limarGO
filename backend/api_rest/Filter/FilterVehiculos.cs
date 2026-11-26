@@ -11,14 +11,14 @@
     public string? Estado { get; set; } 
     public int? Id { get; set; }
 
-    public required int? Año { get; set; }
+    public int? Año { get; set; }
 
     [FromQuery(Name = "año_lte")] public int? AñoLte { get; set; }
     [FromQuery(Name = "año_lt")] public int? AñoLt { get; set; }
     [FromQuery(Name = "año_gte")] public int? AñoGte { get; set; }
     [FromQuery(Name = "año_gt")] public int? AñoGt { get; set; }
 
-    public required decimal? KmActual { get; set; }
+    public decimal? KmActual { get; set; }
 
     [FromQuery(Name = "km_actual_lte")] public decimal? KmActualLte { get; set; }
     [FromQuery(Name = "km_actual_gte")] public decimal? KmActualGte { get; set; }

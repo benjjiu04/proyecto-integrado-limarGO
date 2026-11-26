@@ -6,9 +6,9 @@
     public string? Estado { get; set; }            // ?estado=Programado o ?estado=Programado,Cancelado
     public string? Destino { get; set; }           // búsqueda parcial
 
-    public long? ClientesId { get; set; }
-    public long? ConductoresId { get; set; }
-    public long? VehiculosId { get; set; }
+    public int? ClientesId { get; set; }
+    public int? ConductoresId { get; set; }
+    public int? VehiculosId { get; set; }
 
 
     public decimal? Costo { get; set; }

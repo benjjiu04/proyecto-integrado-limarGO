@@ -1,5 +1,7 @@
 package benjaminv_isabel.app.proyectolimargo.vistas
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +33,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -44,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,9 +76,10 @@ import kotlin.time.Clock
 // ---------- listas de opciones (editelas a gusto) ----------
 
 private val FRECUENCIAS_CLIENTE = listOf("Frecuente", "Ocasional", "Nuevo")
+private val TIPOS_CONDUCTOR = listOf("fijo", "externo") // <--- NUEVA LISTA
 private val ESTADOS_VEHICULO = listOf("Disponible", "En viaje", "En mantención", "Fuera de servicio")
 private val METODOS_PAGO = listOf("Efectivo", "Transferencia", "Tarjeta de débito", "Tarjeta de crédito")
-private val ESTADOS_PAGO = listOf("Pendiente", "Pagado")
+private val ESTADOS_PAGO = listOf("pendiente", "pagado")
 
 //anios para el menu del vehiculo: desde el actual hacia atras hasta 1990.
 private fun anosDisponibles(): List<String> {
@@ -205,6 +210,25 @@ fun BotonPrincipal(texto: String, habilitado: Boolean = true, alPresionar: () ->
             .height(52.dp)
     ) {
         Text(texto, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Boton con borde (sin relleno), para acciones secundarias como "Ver registros". */
+@Composable
+fun BotonSecundario(texto: String, alPresionar: () -> Unit) {
+    OutlinedButton(
+        onClick = alPresionar,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+    ) {
+        Text(
+            text = texto,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
     }
 }
 
@@ -460,7 +484,7 @@ fun Map<String, String>.entero(clave: String, nombre: String): Int {
     return numero
 }
 
-// ---------- pantalla generica: (boton registrar) + formulario + buscador + lista ----------
+// ---------- pantalla generica: pantalla para REGISTRAR + pantalla con la LISTA ----------
 
 @Composable
 fun <T : Any> PantallaCrud(
@@ -472,8 +496,6 @@ fun <T : Any> PantallaCrud(
     modifier: Modifier = Modifier,
     buscarPor: ((T) -> String)? = null,
     textoBusqueda: String = "Buscar...",
-    alRegistrar: (() -> Unit)? = null,
-    textoRegistrar: String = "Registrar nuevo >",
     extraFormulario: (@Composable ColumnScope.(Map<String, String>) -> Unit)? = null
 ) {
     val valores = remember { mutableStateMapOf<String, String>() }
@@ -481,9 +503,20 @@ fun <T : Any> PantallaCrud(
     var porBorrar by remember { mutableStateOf<T?>(null) }
     var busqueda by remember { mutableStateOf("") }
 
-    //solo el administrador puede agregar y eliminar; el asistente solo ve.
+    //permisos segun el rol: lectura (solo ve), escritura (ve y agrega), admin (todo).
     val puedeCrear = Sesion.puedeEscribir
     val puedeBorrar = Sesion.puedeEliminar
+
+    //false = pantalla para REGISTRAR; true = pantalla con la LISTA de registros.
+    var verLista by rememberSaveable { mutableStateOf(false) }
+    //quien no puede registrar (rol lectura) entra directo a la lista.
+    val mostrarLista = verLista || !puedeCrear || campos.isEmpty()
+
+    //el boton atras del celular vuelve de la lista al formulario.
+    BackHandler(enabled = verLista && puedeCrear) {
+        vm.limpiarMensaje()
+        verLista = false
+    }
 
     //valores actuales del formulario (lo elegido o el valor por defecto de cada campo).
     val datosActuales = campos.associate { it.clave to (valores[it.clave] ?: it.valorInicial()) }
@@ -503,21 +536,10 @@ fun <T : Any> PantallaCrud(
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { Encabezado(titulo, "${visibles.size} registros") }
+        if (!mostrarLista) {
+            // ================= PANTALLA PARA REGISTRAR =================
+            item { Encabezado(titulo, "Complete los datos y presione Guardar") }
 
-        if (!puedeCrear) {
-            item { Aviso("Modo solo lectura: su usuario puede ver la información, pero no agregar ni eliminar registros.") }
-        } else if (!puedeBorrar) {
-            item { Aviso("Su usuario puede agregar registros, pero no eliminarlos.") }
-        }
-
-        //boton que lleva a otro formulario.
-        if (alRegistrar != null && puedeCrear) {
-            item { BotonPrincipal(textoRegistrar) { alRegistrar() } }
-        }
-
-        //formulario de registro (solo para el administrador).
-        if (campos.isNotEmpty() && puedeCrear) {
             item {
                 TarjetaFormulario("Nuevo registro") {
                     agruparCampos(campos).forEach { fila ->
@@ -564,97 +586,119 @@ fun <T : Any> PantallaCrud(
                     }
                 }
             }
-        }
 
-        if (vm.cargando) {
-            item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
-        }
-
-        vm.mensaje?.let { texto -> item { Aviso(texto) } }
-
-        item {
-            Text(
-                text = "Registros",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        //buscador (equivale a la caja "Buscar ... Go" de la web).
-        if (buscarPor != null) {
-            item { CampoTexto(busqueda, { busqueda = it }, textoBusqueda) }
-        }
-
-        if (!vm.cargando && visibles.isEmpty()) {
-            item {
-                Text(
-                    text = if (filtro.isNotEmpty()) "No hay resultados para la búsqueda." else "Todavía no hay registros.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            if (vm.cargando) {
+                item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
             }
-        }
 
-        items(visibles) { registro ->
-            val (principal, detalle) = resumen(registro)
+            vm.mensaje?.let { texto -> item { Aviso(texto) } }
 
-            Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-                    //franja de color a la izquierda.
-                    Box(
-                        modifier = Modifier
-                            .width(6.dp)
-                            .fillMaxHeight()
-                            .background(MaterialTheme.colorScheme.primary)
+            item {
+                BotonSecundario("Ver registros (${vm.items.size}) >") {
+                    vm.limpiarMensaje()
+                    verLista = true
+                }
+            }
+        } else {
+            // ================= PANTALLA CON LA LISTA =================
+            item { Encabezado("$titulo · registros", "${visibles.size} registros") }
+
+            if (puedeCrear && campos.isNotEmpty()) {
+                item {
+                    BotonPrincipal("+ Registrar nuevo") {
+                        vm.limpiarMensaje()
+                        verLista = false
+                    }
+                }
+            }
+
+            if (!puedeCrear) {
+                item { Aviso("Modo solo lectura: su usuario puede ver la información, pero no agregar ni eliminar registros.") }
+            } else if (!puedeBorrar) {
+                item { Aviso("Su usuario puede agregar registros, pero no eliminarlos.") }
+            }
+
+            if (vm.cargando) {
+                item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+            }
+
+            vm.mensaje?.let { texto -> item { Aviso(texto) } }
+
+            //buscador (equivale a la caja "Buscar ... Go" de la web).
+            if (buscarPor != null) {
+                item { CampoTexto(busqueda, { busqueda = it }, textoBusqueda) }
+            }
+
+            if (!vm.cargando && visibles.isEmpty()) {
+                item {
+                    Text(
+                        text = if (filtro.isNotEmpty()) "No hay resultados para la búsqueda." else "Todavía no hay registros.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
 
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        //circulo con el id del registro.
+            items(visibles) { registro ->
+                val (principal, detalle) = resumen(registro)
+
+                Card(
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                        //franja de color a la izquierda.
                         Box(
                             modifier = Modifier
-                                .size(42.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                            contentAlignment = Alignment.Center
+                                .width(6.dp)
+                                .fillMaxHeight()
+                                .background(MaterialTheme.colorScheme.primary)
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(
-                                text = "${vm.idDe(registro) ?: "-"}",
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = principal,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = detalle,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        //el boton de eliminar solo lo ve el administrador.
-                        if (puedeBorrar) {
-                            TextButton(
-                                onClick = { porBorrar = registro },
-                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                            //circulo con el id del registro.
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text("Eliminar")
+                                Text(
+                                    text = "${vm.idDe(registro) ?: "-"}",
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = principal,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = detalle,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            //el boton de eliminar solo lo ve el administrador.
+                            if (puedeBorrar) {
+                                TextButton(
+                                    onClick = { porBorrar = registro },
+                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                ) {
+                                    Text("Eliminar")
+                                }
                             }
                         }
                     }
@@ -721,17 +765,19 @@ fun VistaConductores(modifier: Modifier = Modifier, vm: ViewModelConductores = v
         campos = listOf(
             CampoForm("nombre", "Nombre"),
             CampoForm("rut", "RUT", "EJ: 12345678-9", mitad = true),
-            CampoForm("telefono", "Teléfono", "EJ: +56912345678", mitad = true)
+            CampoForm("telefono", "Teléfono", "EJ: +56912345678", mitad = true),
+            campoOpciones("tipo", "Tipo de conductor", TIPOS_CONDUCTOR) // <--- NUEVO CAMPO
         ),
         construir = { v ->
             Conductores(
                 nombre = v.texto("nombre", "Nombre"),
                 rut = v.texto("rut", "RUT"),
                 telefono = v.texto("telefono", "Teléfono"),
+                tipo = v.texto("tipo", "Tipo de conductor"), // <--- NUEVO PARÁMETRO
                 activo = true
             )
         },
-        resumen = { it.nombre to "${it.rut} · ${it.telefono} · ${if (it.activo) "Activo" else "Inactivo"}" },
+        resumen = { it.nombre to "${it.rut} · ${it.telefono} · ${it.tipo} · ${if (it.activo) "Activo" else "Inactivo"}" },
         buscarPor = { it.nombre },
         textoBusqueda = "Buscar conductor por nombre...",
         modifier = modifier
@@ -839,13 +885,16 @@ fun VistaPagos(
                     ?: throw IllegalArgumentException("Elija una fecha válida."),
                 viajesId = idDeOpcion(v["viaje"] ?: "", "viaje"),
                 metodo = v.texto("metodo", "Método de pago"),
-                monto = BigDecimal(v.entero("monto", "Monto")),
-                estado = v.texto("estado", "Estado del pago").lowercase()
+                monto = v.decimal("monto", "Monto"),
+                estado = v.texto("estado", "Estado del pago")
             )
         },
         resumen = {
             "Viaje ${it.viajesId} · ${CalculoPago.formatear(it.monto)}" to
                     "${it.metodo} · ${it.fechaPago.enEspanol()} · ${it.estado ?: "-"}"
         },
-        buscarPor = { it.viajesId.toString()
-        })}
+        buscarPor = { it.viajesId.toString() },
+        textoBusqueda = "Buscar pago por ID de viaje...",
+        modifier = modifier
+    )
+}

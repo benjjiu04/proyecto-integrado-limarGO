@@ -22,6 +22,7 @@ data class Conductores(
     val rut: String,
     val telefono: String,
     val activo: Boolean,
+    val tipo: String,
     val id: Int? = null
 )
 

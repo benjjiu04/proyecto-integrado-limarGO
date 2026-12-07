@@ -146,10 +146,25 @@ namespace api_rest.Controllers {
                       statusCode: StatusCodes.Status404NotFound);
       }
 
-      limarGo.Pagos.Remove(pago);
-      await limarGo.SaveChangesAsync();
+      try {
+        limarGo.Pagos.Remove(pago);
+        await limarGo.SaveChangesAsync();
 
-      return NoContent();
+        return NoContent();
+      }
+      catch (DbUpdateException dbErr) {
+
+        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {dbErr.Message}",
+                      title: "error",
+                      statusCode: StatusCodes.Status500InternalServerError);
+
+      }
+      catch (Exception err) {
+
+        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {err.Message}",
+                      title: "error",
+                      statusCode: StatusCodes.Status500InternalServerError);
+      }
 
     }
 
@@ -212,6 +227,26 @@ namespace api_rest.Controllers {
     
     }
 
+
+    [HttpPost("reiniciar-id")]
+    public async Task<ActionResult<Pagos>> ReiniciarId(int idNuevo) {
+
+      await limarGo.Database.ExecuteSqlInterpolatedAsync($"""
+        DBCC CHECKIDENT('PAGOS', RESEED, {idNuevo});
+        """);
+
+      try {
+        await limarGo.SaveChangesAsync();
+        return Ok();
+      }
+      catch(Exception dbErr) {
+        return Problem(detail: $"no se pudo reiniciar el id: {dbErr.Message}",
+                       title: "error",
+                       statusCode: StatusCodes.Status500InternalServerError);
+      }
+
+    }
   }
+
 
 }

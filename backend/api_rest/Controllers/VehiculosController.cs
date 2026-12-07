@@ -144,10 +144,25 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
-      limarGo.Vehiculos.Remove(vehiculo);
-      await limarGo.SaveChangesAsync();
+      try {
+        limarGo.Vehiculos.Remove(vehiculo);
+        await limarGo.SaveChangesAsync();
 
-      return NoContent();
+        return NoContent();
+      }
+      catch (DbUpdateException dbErr) {
+
+        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {dbErr.Message}",
+                      title: "error",
+                      statusCode: StatusCodes.Status500InternalServerError);
+
+      }
+      catch(Exception err) {
+
+        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {err.Message}",
+                      title: "error",
+                      statusCode: StatusCodes.Status500InternalServerError);
+      }
 
     }
 

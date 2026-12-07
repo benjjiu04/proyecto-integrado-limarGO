@@ -30,5 +30,3 @@ def get_token() -> str:
     exit(-1)
 
   return respuesta.json().get("token") 
-
-  

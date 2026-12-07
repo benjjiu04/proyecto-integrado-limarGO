@@ -11,6 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import benjaminv_isabel.app.proyectolimargo.ViewModelClientes
+import benjaminv_isabel.app.proyectolimargo.ViewModelConductores
+import benjaminv_isabel.app.proyectolimargo.ViewModelVehiculos
+import benjaminv_isabel.app.proyectolimargo.ViewModelViajes
 import benjaminv_isabel.app.proyectolimargo.serializador.Viajes
 import benjaminv_isabel.app.proyectolimargo.utilidades.CalculoPago
 import kotlinx.datetime.LocalDate
@@ -18,7 +22,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.parseOrNull
 import java.math.BigDecimal
 
-/** Viajes: formulario arriba (con costo automatico) y lista abajo, como las demas pantallas. */
+/** Viajes: pantalla para registrar (con costo automatico) y pantalla con la lista de registros. */
 @Composable
 fun VistaViajes(
   modifier: Modifier = Modifier,
@@ -71,8 +75,7 @@ fun VistaViajes(
       )
     },
     resumen = {
-      val fecha = it.fecha.toString().split("-").reversed().joinToString("/")
-      "${it.destino} · $fecha" to
+      "${it.destino} · ${it.fecha.enEspanol()}" to
               "Cliente ${it.clientesId} · Conductor ${it.conductoresId} · Vehículo ${it.vehiculosId}\n" +
               "${it.hora} · ${it.kmIda} + ${it.kmVuelta} km · ${CalculoPago.formatear(it.costo)} · ${it.estado ?: "-"}"
     },

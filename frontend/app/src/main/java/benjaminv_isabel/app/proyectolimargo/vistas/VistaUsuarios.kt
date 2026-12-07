@@ -4,6 +4,7 @@ import android.util.Patterns
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import benjaminv_isabel.app.proyectolimargo.ViewModelUsuarios
 import benjaminv_isabel.app.proyectolimargo.serializador.Usuarios
 
 //lo que se envia a la API es la primera palabra (lectura, escritura o admin).

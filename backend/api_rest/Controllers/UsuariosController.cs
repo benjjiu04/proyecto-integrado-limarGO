@@ -151,6 +151,8 @@ namespace api_rest.Controllers {
         limarGo.Usuarios.Remove(usuario);
         await limarGo.SaveChangesAsync();
 
+        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Usuarios", id.ToString());
+
         return NoContent();
       }
       catch (DbUpdateException dbErr) {

@@ -4,8 +4,7 @@ using System.Collections.Generic;
 
 //representa la base de datos usando clases.
 namespace api_rest.DatabaseSQL {
-  public class LimarGoContext : DbContext {
-    public LimarGoContext(DbContextOptions<LimarGoContext> options) : base(options) { }
+  public class LimarGoContext(DbContextOptions<LimarGoContext> options) : DbContext(options) {
     //representa la base de datos con sus tablas.
     public DbSet<Viajes> Viajes { get; set; }
     public DbSet<Vehiculos> Vehiculos { get; set; }

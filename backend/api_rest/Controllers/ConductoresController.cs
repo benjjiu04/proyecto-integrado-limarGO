@@ -155,6 +155,8 @@ namespace api_rest.Controllers {
         limarGo.Conductores.Remove(conductor);
         await limarGo.SaveChangesAsync();
 
+        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Conductores", id.ToString());
+
         return NoContent();
       }
       catch(DbUpdateException dbErr) {

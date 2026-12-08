@@ -108,15 +108,6 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
-      if (pago.FechaPago > fecha_hora_ahora) {
-
-        //manejo de errores sacado de: https://codewithmukesh.com/blog/problem-details-in-aspnet-core/
-        return Problem(title: "Fecha invalida",
-                       detail: "La fecha no puede ser mayor a la de ahora.",
-                       instance: "/pagos",
-                       statusCode: StatusCodes.Status400BadRequest);
-      }
-
 
       if (!await limarGo.Viajes.AnyAsync(viaj => viaj.Id == pago.ViajesId)) {
 
@@ -149,6 +140,8 @@ namespace api_rest.Controllers {
       try {
         limarGo.Pagos.Remove(pago);
         await limarGo.SaveChangesAsync();
+        //reinicia el id actual.
+        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "pagos", id.ToString());
 
         return NoContent();
       }
@@ -228,25 +221,7 @@ namespace api_rest.Controllers {
     }
 
 
-    [HttpPost("reiniciar-id")]
-    public async Task<ActionResult<Pagos>> ReiniciarId(int idNuevo) {
-
-      await limarGo.Database.ExecuteSqlInterpolatedAsync($"""
-        DBCC CHECKIDENT('PAGOS', RESEED, {idNuevo});
-        """);
-
-      try {
-        await limarGo.SaveChangesAsync();
-        return Ok();
-      }
-      catch(Exception dbErr) {
-        return Problem(detail: $"no se pudo reiniciar el id: {dbErr.Message}",
-                       title: "error",
-                       statusCode: StatusCodes.Status500InternalServerError);
-      }
-
-    }
+    
   }
-
 
 }

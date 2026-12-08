@@ -122,6 +122,8 @@ namespace api_rest.Controllers {
         limarGo.Mantenciones.Remove(mantencion);
         await limarGo.SaveChangesAsync();
 
+        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Matenciones", id.ToString());
+
         return NoContent();
       }
       catch(DbUpdateException dbErr) {

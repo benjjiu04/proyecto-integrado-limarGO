@@ -3,7 +3,7 @@ from unittest import TestCase
 from datetime import date
 from sys import stderr
 
-from scripts.helper.get_token import get_token
+from scripts.helper.get_tokens import get_token
 
 
 class TestGetFiltradoPagos():

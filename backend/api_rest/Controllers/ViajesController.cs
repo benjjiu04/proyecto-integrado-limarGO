@@ -108,17 +108,6 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
-      if (viaje.Fecha > fecha_hora_ahora) {
-
-        return Problem(title: "Fecha invalida",
-                       detail: $"La fecha '{viaje.Fecha}' no puede ser una fecha futura.",
-                       instance: "/viajes",
-                       statusCode: StatusCodes.Status400BadRequest);
-
-      }
-
-
-
       // --- comprobar que las claves foráneas existan ---
       if (!await limarGo.Clientes.AnyAsync(c => c.Id == viaje.ClientesId))
 
@@ -165,6 +154,8 @@ namespace api_rest.Controllers {
       try {
         limarGo.Viajes.Remove(viaje);
         await limarGo.SaveChangesAsync();
+
+        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Viajes", id.ToString());
 
         return NoContent();
       }

@@ -148,6 +148,8 @@ namespace api_rest.Controllers {
         limarGo.Vehiculos.Remove(vehiculo);
         await limarGo.SaveChangesAsync();
 
+        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Vehiculos", id.ToString());
+
         return NoContent();
       }
       catch (DbUpdateException dbErr) {

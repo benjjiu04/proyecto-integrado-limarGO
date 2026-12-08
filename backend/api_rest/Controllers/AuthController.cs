@@ -10,13 +10,11 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace api_rest.Controllers
-{
+namespace api_rest.Controllers{
 
   [Route("api/[controller]")]
   [ApiController]
-  public class AuthController(LimarGoContext db, IConfiguration config) : ControllerBase
-  {
+  public class AuthController(LimarGoContext db, IConfiguration config) : ControllerBase{
 
     private const int HorasToken = 1;
     private const int DiasRefresh = 25;

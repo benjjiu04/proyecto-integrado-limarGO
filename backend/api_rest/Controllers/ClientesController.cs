@@ -140,6 +140,8 @@ namespace api_rest.Controllers {
       try {
         limarGo.Clientes.Remove(cliente);
         await limarGo.SaveChangesAsync();
+
+        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Clientes", id.ToString());
       }
       catch (DbUpdateException dbErr) {
 

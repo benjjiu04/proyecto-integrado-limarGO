@@ -1,4 +1,4 @@
-from scripts.helper.get_token import get_token
+from scripts.helper.get_tokens import get_tokens
 from requests import get, post
 from scripts.helper import Void, headers
 
@@ -15,9 +15,9 @@ def test_contrasenia_hasheada() -> Void:
   }
 
   print(f"datos de entrada: {data_usuario}\n")
-  jwt = get_token()
+  tokens = get_tokens()
 
-  headers["Authorization"] = f"Bearer {jwt}"
+  headers["Authorization"] = f"Bearer {tokens.json_web_token}"
 
   respuesta_post = post(f"{BASE_URL}/usuarios", headers=headers, json=data_usuario)
 

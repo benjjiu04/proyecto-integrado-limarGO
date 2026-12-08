@@ -1,8 +1,9 @@
 from dotenv import get_key
 from requests import post
 from scripts.helper.print_log import print_log
+from scripts.helper import TokensWeb
 
-def get_token() -> str:
+def get_tokens() -> TokensWeb:
 
   URL_AUTH = "https://mi-api-d3dnfyguahbjh2er.chilecentral-01.azurewebsites.net/api/auth/login"
   CORREO = get_key("./credenciales.env", "CORREO")
@@ -29,4 +30,5 @@ def get_token() -> str:
     print_log("no se pudo obtener el token.")
     exit(-1)
 
-  return respuesta.json().get("token") 
+
+  return TokensWeb(respuesta.json().get("token"), respuesta.json().get("refreshToken"))

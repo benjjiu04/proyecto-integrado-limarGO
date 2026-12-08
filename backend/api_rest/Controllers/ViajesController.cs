@@ -214,7 +214,7 @@ namespace api_rest.Controllers {
         KmIda = viajeEncontrado.KmIda,
         KmVuelta = viajeEncontrado.KmVuelta,
         ClientesId = viajeEncontrado.ClientesId,
-        ConductoresId = viajeEncontrado.ClientesId
+        ConductoresId = viajeEncontrado.ConductoresId
       };
 
 

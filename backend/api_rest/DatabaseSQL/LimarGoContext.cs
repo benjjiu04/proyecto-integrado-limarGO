@@ -14,6 +14,7 @@ namespace api_rest.DatabaseSQL {
     public DbSet<Clientes> Clientes { get; set; }
     public DbSet<Usuarios> Usuarios { get; set; }
     public DbSet<Conductores> Conductores { get; set; }
+    public DbSet<RefreshTokens> RefreshTokens { get; set; }
 
     //este metodo es para decirle al framework qué columnas tienen valores por defectos.
     protected override void OnModelCreating(ModelBuilder modelBuilder) {

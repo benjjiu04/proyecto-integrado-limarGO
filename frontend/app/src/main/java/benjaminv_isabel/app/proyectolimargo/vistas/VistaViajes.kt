@@ -22,7 +22,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.parseOrNull
 import java.math.BigDecimal
 
-/** Viajes: pantalla para registrar (con costo automatico) y pantalla con la lista de registros. */
+/** Viajes: pantalla para registrar o editar (con costo automatico) y pantalla con la lista de registros. */
 @Composable
 fun VistaViajes(
   modifier: Modifier = Modifier,
@@ -71,7 +71,22 @@ fun VistaViajes(
           ?: throw IllegalArgumentException("Elija una hora válida."),
         clientesId = idDeOpcion(v["cliente"] ?: "", "cliente"),
         conductoresId = idDeOpcion(v["conductor"] ?: "", "conductor"),
-        vehiculosId = idDeOpcion(v["vehiculo"] ?: "", "vehículo")
+        vehiculosId = idDeOpcion(v["vehiculo"] ?: "", "vehículo"),
+        //al editar se conserva el estado del viaje (ej: Programado).
+        estado = v["estado"]?.takeIf { it.isNotBlank() }
+      )
+    },
+    aFormulario = { x ->
+      mapOf(
+        "cliente" to opcionesCliente.opcionDeId(x.clientesId),
+        "conductor" to opcionesConductor.opcionDeId(x.conductoresId),
+        "vehiculo" to opcionesVehiculo.opcionDeId(x.vehiculosId),
+        "kmIda" to x.kmIda.toPlainString(),
+        "kmVuelta" to x.kmVuelta.toPlainString(),
+        "destino" to x.destino,
+        "fecha" to x.fecha.toString(),
+        "hora" to "%02d:%02d:00".format(x.hora.hour, x.hora.minute),
+        "estado" to (x.estado ?: "")
       )
     },
     resumen = {

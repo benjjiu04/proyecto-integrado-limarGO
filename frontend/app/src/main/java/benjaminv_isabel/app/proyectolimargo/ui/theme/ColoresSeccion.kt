@@ -7,14 +7,14 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 
 object ColoresSeccion {
-    val Viajes = Color(0xFF1565C0)
-    val Clientes = Color(0xFF00796B)
-    val Conductores = Color(0xFFEF6C00)
-    val Vehiculos = Color(0xFF2E7D32)
-    val Mantenciones = Color(0xFFC2185B)
-    val Pagos = Color(0xFF5D4037)
+    val Viajes = Color(0xFF3F51B5)
+    val Clientes = Color(0xFF3F51B5)
+    val Conductores = Color(0xFF3F51B5)
+    val Vehiculos = Color(0xFF3F51B5)
+    val Mantenciones = Color(0xFF3F51B5)
+    val Pagos = Color(0xFF3F51B5)
 
-    val Reportes = Color(0xFF6A1B9A)
+    val Reportes = Color(0xFF3F51B5)
 
     val Usuarios = Color(0xFF37474F)
 }

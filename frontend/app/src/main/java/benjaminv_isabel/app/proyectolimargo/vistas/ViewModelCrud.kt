@@ -18,13 +18,16 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * ruta: parte de la url despues de la base ("clientes", "vehiculos"...).
+ * camposEditables: campos que el PATCH de la API permite modificar (los de su UpdateModel).
  * borrarPorQuery: forma de borrar que se prueba primero. false = "/5", true = "?id=5".
  * Si la API no acepta esa forma (405 o 404), se prueba automaticamente la otra.
  */
@@ -32,6 +35,7 @@ abstract class ViewModelCrud<T : Any>(
     private val ruta: String,
     private val serializador: KSerializer<T>,
     val idDe: (T) -> Int?,
+    private val camposEditables: Set<String>,
     private val borrarPorQuery: Boolean = false
 ) : ViewModel() {
 
@@ -151,6 +155,43 @@ abstract class ViewModelCrud<T : Any>(
         }
     }
 
+    /** Edita un registro: PATCH a /ruta/id/json-patch con una operacion "replace" por cada campo editable. */
+    fun actualizar(id: Int, nuevo: T, alExito: () -> Unit) {
+        viewModelScope.launch {
+            cargando = true
+            mensaje = null
+            try {
+                val base = json.encodeToJsonElement(serializador, nuevo).jsonObject
+
+                val operaciones = JsonArray(
+                    camposEditables.filter { it in base }.map { campo ->
+                        JsonObject(
+                            mapOf<String, JsonElement>(
+                                "op" to JsonPrimitive("replace"),
+                                "path" to JsonPrimitive("/$campo"),
+                                "value" to base.getValue(campo)
+                            )
+                        )
+                    }
+                )
+
+                val respuesta = ApiClient.peticion("$ruta/$id/json-patch").patchJson(operaciones.toString())
+
+                if (respuesta is RespuestaHttp.Success) {
+                    mensaje = "Actualizado correctamente."
+                    alExito()
+                } else {
+                    mensaje = textoError(respuesta)
+                }
+            } catch (err: Exception) {
+                mensaje = err.message
+            } finally {
+                cargando = false
+            }
+            cargar()
+        }
+    }
+
     fun eliminar(item: T) {
         val id = idDe(item) ?: return
 
@@ -169,7 +210,6 @@ abstract class ViewModelCrud<T : Any>(
 
                 mensaje = when {
                     respuesta is RespuestaHttp.Success -> "Eliminado correctamente."
-                    // AHORA MOSTRAMOS EL ERROR REAL EN LUGAR DE ASUMIR DEPENDENCIAS
                     else -> textoError(respuesta)
                 }
             } catch (err: Exception) {
@@ -182,10 +222,38 @@ abstract class ViewModelCrud<T : Any>(
     }
 }
 
-class ViewModelClientes : ViewModelCrud<Clientes>("clientes", Clientes.serializer(), { it.id })
-class ViewModelConductores : ViewModelCrud<Conductores>("conductores", Conductores.serializer(), { it.id })
-class ViewModelVehiculos : ViewModelCrud<Vehiculos>("vehiculos", Vehiculos.serializer(), { it.id })
-class ViewModelMantenciones : ViewModelCrud<Mantenciones>("mantenciones", Mantenciones.serializer(), { it.id })
-class ViewModelViajes : ViewModelCrud<Viajes>("viajes", Viajes.serializer(), { it.id })
-class ViewModelPagos : ViewModelCrud<Pagos>("pagos", Pagos.serializer(), { it.id })
-class ViewModelUsuarios : ViewModelCrud<Usuarios>("usuarios", Usuarios.serializer(), { it.id })
+//los nombres de camposEditables deben ser iguales a los de las propiedades del UpdateModel del back (en camelCase).
+class ViewModelClientes : ViewModelCrud<Clientes>(
+    "clientes", Clientes.serializer(), { it.id },
+    setOf("nombre", "telefono", "direccion", "frecuencia")
+)
+
+class ViewModelConductores : ViewModelCrud<Conductores>(
+    "conductores", Conductores.serializer(), { it.id },
+    setOf("nombre", "rut", "telefono", "activo", "tipo")
+)
+
+class ViewModelVehiculos : ViewModelCrud<Vehiculos>(
+    "vehiculos", Vehiculos.serializer(), { it.id },
+    setOf("año", "modelo", "marca", "patente", "kmActual", "estado")
+)
+
+class ViewModelMantenciones : ViewModelCrud<Mantenciones>(
+    "mantenciones", Mantenciones.serializer(), { it.id },
+    setOf("observaciones", "piezasCambiadas", "fecha", "kmMantencion")
+)
+
+class ViewModelViajes : ViewModelCrud<Viajes>(
+    "viajes", Viajes.serializer(), { it.id },
+    setOf("costo", "destino", "kmIda", "kmVuelta", "fecha", "hora", "clientesId", "conductoresId")
+)
+
+class ViewModelPagos : ViewModelCrud<Pagos>(
+    "pagos", Pagos.serializer(), { it.id },
+    setOf("fechaPago", "viajesId", "metodo", "monto", "estado")
+)
+
+class ViewModelUsuarios : ViewModelCrud<Usuarios>(
+    "usuarios", Usuarios.serializer(), { it.id },
+    setOf("correo", "nombre")
+)

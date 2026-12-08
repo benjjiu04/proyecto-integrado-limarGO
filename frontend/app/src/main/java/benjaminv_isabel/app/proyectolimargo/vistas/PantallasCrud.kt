@@ -83,7 +83,7 @@ import kotlin.time.Clock
 // ---------- listas de opciones (editelas a gusto) ----------
 
 private val FRECUENCIAS_CLIENTE = listOf("Frecuente", "Ocasional", "Nuevo")
-private val TIPOS_CONDUCTOR = listOf("fijo", "externo") // <--- NUEVA LISTA
+private val TIPOS_CONDUCTOR = listOf("fijo", "externo")
 private val ESTADOS_VEHICULO = listOf("Disponible", "En viaje", "En mantención", "Fuera de servicio")
 private val METODOS_PAGO = listOf("Efectivo", "Transferencia", "Tarjeta de débito", "Tarjeta de crédito")
 private val ESTADOS_PAGO = listOf("pendiente", "pagado")
@@ -117,6 +117,9 @@ fun String.idOpcion(): Int? =
 
 fun idDeOpcion(valor: String, nombre: String): Int =
     valor.idOpcion() ?: throw IllegalArgumentException("Primero registre un $nombre.")
+
+/** Al editar: busca en las opciones del menu la que corresponde a un id ("#12 ..."). */
+fun List<String>.opcionDeId(id: Int): String = firstOrNull { it.idOpcion() == id } ?: ""
 
 // ---------- estilo ----------
 
@@ -491,8 +494,13 @@ fun Map<String, String>.entero(clave: String, nombre: String): Int {
     return numero
 }
 
-// ---------- pantalla generica: pantalla para REGISTRAR + pantalla con la LISTA ----------
+// ---------- pantalla generica: pantalla para REGISTRAR (o EDITAR) + pantalla con la LISTA ----------
 
+/**
+ * aFormulario: convierte un registro en los valores del formulario, para poder EDITARLO.
+ * Si una pantalla no lo define, sus registros no tienen boton "Editar".
+ * Puede incluir claves extra que no son campos visibles (ej: "estado") para conservarlas al guardar.
+ */
 @Composable
 fun <T : Any> PantallaCrud(
     titulo: String,
@@ -503,26 +511,41 @@ fun <T : Any> PantallaCrud(
     modifier: Modifier = Modifier,
     buscarPor: ((T) -> String)? = null,
     textoBusqueda: String = "Buscar...",
-    extraFormulario: (@Composable ColumnScope.(Map<String, String>) -> Unit)? = null
+    extraFormulario: (@Composable ColumnScope.(Map<String, String>) -> Unit)? = null,
+    aFormulario: ((T) -> Map<String, String>)? = null
 ) {
     val valores = remember { mutableStateMapOf<String, String>() }
     var errorForm by remember { mutableStateOf("") }
     var porBorrar by remember { mutableStateOf<T?>(null) }
     var busqueda by remember { mutableStateOf("") }
+    //el registro que se esta editando (null = se esta creando uno nuevo).
+    var editando by remember { mutableStateOf<T?>(null) }
 
-    //permisos segun el rol: lectura (solo ve), escritura (ve y agrega), admin (todo).
+    //permisos segun el rol: lectura (solo ve), escritura (ve, agrega y edita), admin (todo).
     val puedeCrear = Sesion.puedeEscribir
     val puedeBorrar = Sesion.puedeEliminar
+    val puedeEditar = puedeCrear && aFormulario != null
 
     //false = pantalla para REGISTRAR; true = pantalla con la LISTA de registros.
     var verLista by rememberSaveable { mutableStateOf(false) }
     //quien no puede registrar (rol lectura) entra directo a la lista.
     val mostrarLista = verLista || !puedeCrear || campos.isEmpty()
 
+    fun cancelarEdicion() {
+        editando = null
+        valores.clear()
+        errorForm = ""
+    }
+
     //el boton atras del celular vuelve de la lista al formulario.
     BackHandler(enabled = verLista && puedeCrear) {
         vm.limpiarMensaje()
         verLista = false
+    }
+    //y, si se esta editando, cancela la edicion.
+    BackHandler(enabled = editando != null) {
+        vm.limpiarMensaje()
+        cancelarEdicion()
     }
 
     //valores actuales del formulario (lo elegido o el valor por defecto de cada campo).
@@ -544,11 +567,17 @@ fun <T : Any> PantallaCrud(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (!mostrarLista) {
-            // ================= PANTALLA PARA REGISTRAR =================
-            item { Encabezado(titulo, "Complete los datos y presione Guardar") }
+            // ================= PANTALLA PARA REGISTRAR / EDITAR =================
+            item {
+                Encabezado(
+                    titulo,
+                    if (editando != null) "Modifique los datos y presione Guardar cambios"
+                    else "Complete los datos y presione Guardar"
+                )
+            }
 
             item {
-                TarjetaFormulario("Nuevo registro") {
+                TarjetaFormulario(if (editando != null) "Editar registro" else "Nuevo registro") {
                     agruparCampos(campos).forEach { fila ->
                         if (fila.size == 2) {
                             Row(
@@ -580,15 +609,38 @@ fun <T : Any> PantallaCrud(
                         Text(errorForm, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                     }
 
-                    BotonPrincipal("Guardar", habilitado = !vm.cargando) {
+                    BotonPrincipal(
+                        texto = if (editando != null) "Guardar cambios" else "Guardar",
+                        habilitado = !vm.cargando
+                    ) {
                         try {
-                            //se juntan los valores elegidos con los que traen los campos por defecto.
-                            val datos = campos.associate { it.clave to (valores[it.clave] ?: it.valorInicial()) }
+                            //valores elegidos + los que traen los campos por defecto (+ claves extra al editar).
+                            val datos = valores.toMap() +
+                                    campos.associate { it.clave to (valores[it.clave] ?: it.valorInicial()) }
                             val nuevo = construir(datos)
                             errorForm = ""
-                            vm.crear(nuevo) { valores.clear() }
+
+                            val registro = editando
+                            if (registro != null) {
+                                val id = vm.idDe(registro)
+                                if (id != null) {
+                                    vm.actualizar(id, nuevo) {
+                                        cancelarEdicion()
+                                        verLista = true
+                                    }
+                                }
+                            } else {
+                                vm.crear(nuevo) { valores.clear() }
+                            }
                         } catch (err: IllegalArgumentException) {
                             errorForm = err.message ?: "Revise los datos."
+                        }
+                    }
+
+                    if (editando != null) {
+                        BotonSecundario("Cancelar edición") {
+                            vm.limpiarMensaje()
+                            cancelarEdicion()
                         }
                     }
                 }
@@ -603,6 +655,7 @@ fun <T : Any> PantallaCrud(
             item {
                 BotonSecundario("Ver registros (${vm.items.size}) >") {
                     vm.limpiarMensaje()
+                    cancelarEdicion()
                     verLista = true
                 }
             }
@@ -614,15 +667,16 @@ fun <T : Any> PantallaCrud(
                 item {
                     BotonPrincipal("+ Registrar nuevo") {
                         vm.limpiarMensaje()
+                        cancelarEdicion()
                         verLista = false
                     }
                 }
             }
 
             if (!puedeCrear) {
-                item { Aviso("Modo solo lectura: su usuario puede ver la información, pero no agregar ni eliminar registros.") }
+                item { Aviso("Modo solo lectura: su usuario puede ver la información, pero no agregar, editar ni eliminar registros.") }
             } else if (!puedeBorrar) {
-                item { Aviso("Su usuario puede agregar registros, pero no eliminarlos.") }
+                item { Aviso("Su usuario puede agregar y editar registros, pero no eliminarlos.") }
             }
 
             if (vm.cargando) {
@@ -696,15 +750,31 @@ fun <T : Any> PantallaCrud(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                            }
 
-                            //el boton de eliminar solo lo ve el administrador.
-                            if (puedeBorrar) {
-                                TextButton(
-                                    onClick = { porBorrar = registro },
-                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                                ) {
-                                    Text("Eliminar")
+                                //Editar: escritura y admin. Eliminar: solo admin.
+                                if (puedeEditar || puedeBorrar) {
+                                    Row {
+                                        if (puedeEditar) {
+                                            TextButton(onClick = {
+                                                vm.limpiarMensaje()
+                                                valores.clear()
+                                                aFormulario?.invoke(registro)?.let { valores.putAll(it) }
+                                                errorForm = ""
+                                                editando = registro
+                                                verLista = false
+                                            }) {
+                                                Text("Editar")
+                                            }
+                                        }
+                                        if (puedeBorrar) {
+                                            TextButton(
+                                                onClick = { porBorrar = registro },
+                                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                            ) {
+                                                Text("Eliminar")
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -754,7 +824,17 @@ fun VistaClientes(modifier: Modifier = Modifier, vm: ViewModelClientes = viewMod
                 telefono = v.texto("telefono", "Teléfono"),
                 direccion = v.texto("direccion", "Dirección"),
                 frecuencia = v.texto("frecuencia", "Frecuencia"),
-                fechaRegistro = "${fechaDeHoy()}T00:00:00"
+                //al editar se conserva la fecha de registro original.
+                fechaRegistro = v["fechaRegistro"]?.takeIf { it.isNotBlank() } ?: "${fechaDeHoy()}T00:00:00"
+            )
+        },
+        aFormulario = { c ->
+            mapOf(
+                "nombre" to c.nombre,
+                "telefono" to c.telefono,
+                "direccion" to c.direccion,
+                "frecuencia" to c.frecuencia,
+                "fechaRegistro" to (c.fechaRegistro ?: "")
             )
         },
         resumen = { it.nombre to "${it.telefono} · ${it.direccion} · ${it.frecuencia}" },
@@ -773,15 +853,25 @@ fun VistaConductores(modifier: Modifier = Modifier, vm: ViewModelConductores = v
             CampoForm("nombre", "Nombre"),
             CampoForm("rut", "RUT", "EJ: 12345678-9", mitad = true),
             CampoForm("telefono", "Teléfono", "EJ: +56912345678", mitad = true),
-            campoOpciones("tipo", "Tipo de conductor", TIPOS_CONDUCTOR) // <--- NUEVO CAMPO
+            campoOpciones("tipo", "Tipo de conductor", TIPOS_CONDUCTOR)
         ),
         construir = { v ->
             Conductores(
                 nombre = v.texto("nombre", "Nombre"),
                 rut = v.texto("rut", "RUT"),
                 telefono = v.texto("telefono", "Teléfono"),
-                tipo = v.texto("tipo", "Tipo de conductor"), // <--- NUEVO PARÁMETRO
-                activo = true
+                tipo = v.texto("tipo", "Tipo de conductor"),
+                //al editar se conserva si estaba activo o no.
+                activo = v["activo"]?.toBooleanStrictOrNull() ?: true
+            )
+        },
+        aFormulario = { c ->
+            mapOf(
+                "nombre" to c.nombre,
+                "rut" to c.rut,
+                "telefono" to c.telefono,
+                "tipo" to c.tipo,
+                "activo" to c.activo.toString()
             )
         },
         resumen = { it.nombre to "${it.rut} · ${it.telefono} · ${it.tipo} · ${if (it.activo) "Activo" else "Inactivo"}" },
@@ -812,6 +902,16 @@ fun VistaVehiculos(modifier: Modifier = Modifier, vm: ViewModelVehiculos = viewM
                 patente = v.texto("patente", "Patente").uppercase(),
                 kmActual = v.decimal("kmActual", "Kilómetros actuales"),
                 estado = v.texto("estado", "Estado")
+            )
+        },
+        aFormulario = { x ->
+            mapOf(
+                "marca" to x.marca,
+                "modelo" to x.modelo,
+                "anio" to x.anio.toString(),
+                "patente" to x.patente,
+                "kmActual" to x.kmActual.toPlainString(),
+                "estado" to x.estado
             )
         },
         resumen = {
@@ -855,6 +955,15 @@ fun VistaMantenciones(
                 vehiculosId = idDeOpcion(v["vehiculo"] ?: "", "vehículo")
             )
         },
+        aFormulario = { m ->
+            mapOf(
+                "vehiculo" to opcionesVehiculo.opcionDeId(m.vehiculosId),
+                "fecha" to m.fecha.toString(),
+                "kmMantencion" to m.kmMantencion.toPlainString(),
+                "piezasCambiadas" to m.piezasCambiadas,
+                "observaciones" to m.observaciones
+            )
+        },
         resumen = {
             "Vehículo ${it.vehiculosId} · ${it.fecha.enEspanol()}" to "${it.kmMantencion} km · ${it.piezasCambiadas}"
         },
@@ -894,6 +1003,15 @@ fun VistaPagos(
                 metodo = v.texto("metodo", "Método de pago"),
                 monto = v.decimal("monto", "Monto"),
                 estado = v.texto("estado", "Estado del pago")
+            )
+        },
+        aFormulario = { p ->
+            mapOf(
+                "viaje" to opcionesViaje.opcionDeId(p.viajesId),
+                "monto" to p.monto.toPlainString(),
+                "fechaPago" to p.fechaPago.toString(),
+                "metodo" to p.metodo,
+                "estado" to (p.estado ?: ESTADOS_PAGO.first())
             )
         },
         resumen = {

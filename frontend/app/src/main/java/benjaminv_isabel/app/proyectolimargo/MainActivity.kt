@@ -16,6 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -36,6 +37,7 @@ import benjaminv_isabel.app.proyectolimargo.vistas.VistaReportes
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaUsuarios
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaVehiculos
 import benjaminv_isabel.app.proyectolimargo.vistas.VistaViajes
+import kotlinx.coroutines.launch
 
 // Pantallas: 0 = inicio, 1 = viajes, 2 = clientes, 3 = conductores, 4 = vehiculos,
 // 5 = mantenciones, 6 = pagos, 7 = cambiar contraseña, 8 = reportes, 9 = usuarios.
@@ -55,6 +57,9 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
+    // Si quedo una sesion guardada (cifrada) de la vez anterior, se vuelve a dejar activa.
+    Sesion.restaurar(applicationContext)
+
     // Con el tema claro fijo, los iconos de la barra de estado deben ser oscuros.
     if (SEGUIR_TEMA_DEL_CELULAR) {
       enableEdgeToEdge()
@@ -69,6 +74,7 @@ class MainActivity : ComponentActivity() {
       ProyectoLimarGOTheme {
 
         var pantalla by rememberSaveable { mutableIntStateOf(0) }
+        val scope = rememberCoroutineScope()
 
         // Al cerrar la sesion (o si expira) se vuelve al inicio, que muestra el login.
         LaunchedEffect(Sesion.activa) {
@@ -89,7 +95,8 @@ class MainActivity : ComponentActivity() {
           } else if (pantalla == 0) {
             PantallaInicio(
               alElegir = { pantalla = it },
-              alCerrarSesion = { Sesion.cerrar() },
+              // borra la sesion del celular y avisa a la API (/api/auth/logout).
+              alCerrarSesion = { scope.launch { ApiClient.cerrarSesion() } },
               modifier = contenido
             )
           } else {

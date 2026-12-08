@@ -4,6 +4,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import benjaminv_isabel.app.proyectolimargo.AutenticadorSesion
+import benjaminv_isabel.app.proyectolimargo.InterceptorSesion
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -18,6 +20,8 @@ class PeticionHttp(
   var cliente =
     OkHttpClient.Builder()
       .callTimeout(timeOutSegundos, TimeUnit.SECONDS)
+      .addInterceptor(InterceptorSesion())
+      .authenticator(AutenticadorSesion())
       .connectTimeout(timeOutSegundos, TimeUnit.SECONDS)
       .readTimeout(timeOutSegundos, TimeUnit.SECONDS)
       .writeTimeout(timeOutSegundos, TimeUnit.SECONDS)

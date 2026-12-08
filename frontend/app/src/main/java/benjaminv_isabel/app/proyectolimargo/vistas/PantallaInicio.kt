@@ -38,6 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import benjaminv_isabel.app.proyectolimargo.Sesion
 import benjaminv_isabel.app.proyectolimargo.ViewModelClientes
 import benjaminv_isabel.app.proyectolimargo.ViewModelConductores
+import benjaminv_isabel.app.proyectolimargo.ViewModelMantenciones
 import benjaminv_isabel.app.proyectolimargo.ViewModelPagos
 import benjaminv_isabel.app.proyectolimargo.ViewModelVehiculos
 import benjaminv_isabel.app.proyectolimargo.ViewModelViajes
@@ -82,6 +83,7 @@ fun PantallaInicio(
     conductores: ViewModelConductores = viewModel(),
     vehiculos: ViewModelVehiculos = viewModel(),
     viajes: ViewModelViajes = viewModel(),
+    mantenciones: ViewModelMantenciones = viewModel(),
     pagos: ViewModelPagos = viewModel()
 ) {
     //al entrar al inicio se actualizan los totales.
@@ -90,6 +92,7 @@ fun PantallaInicio(
         conductores.cargar()
         vehiculos.cargar()
         viajes.cargar()
+        mantenciones.cargar()
         pagos.cargar()
     }
 
@@ -98,8 +101,10 @@ fun PantallaInicio(
         Estadistica("Total conductores", conductores.items.size, ColoresSeccion.Conductores),
         Estadistica("Total vehículos", vehiculos.items.size, ColoresSeccion.Vehiculos),
         Estadistica("Viajes programados", viajes.items.count { it.estado == "Programado" }, ColoresSeccion.Viajes),
-        Estadistica("Total pagos", pagos.items.size, ColoresSeccion.Pagos, ancho = true)
+        Estadistica("Total mantenciones", mantenciones.items.size, ColoresSeccion.Mantenciones),
+        Estadistica("Total pagos", pagos.items.size, ColoresSeccion.Pagos)
     )
+
     //el boton "Usuarios" solo aparece para quien puede administrarlos.
     val menu = if (Sesion.puedeVerUsuarios) {
         opciones + Opcion(9, "👥", "Usuarios", "Accesos y roles", ColoresSeccion.Usuarios)

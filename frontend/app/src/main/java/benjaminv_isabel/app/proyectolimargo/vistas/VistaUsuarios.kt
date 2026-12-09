@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import benjaminv_isabel.app.proyectolimargo.ViewModelUsuarios
 import benjaminv_isabel.app.proyectolimargo.serializador.Usuarios
+import benjaminv_isabel.app.proyectolimargo.utilidades.ReglasClave
 
 //lo que se envia a la API es la primera palabra (lectura, escritura o admin).
 private val ROLES = listOf(
@@ -13,6 +14,9 @@ private val ROLES = listOf(
     "escritura · puede ver y agregar",
     "admin · acceso total"
 )
+
+//el primero es el valor por defecto del menu: los usuarios nuevos quedan activos.
+private val ESTADOS_USUARIO = listOf("Activo", "Inactivo")
 
 @Composable
 fun VistaUsuarios(modifier: Modifier = Modifier, vm: ViewModelUsuarios = viewModel()) {
@@ -22,21 +26,24 @@ fun VistaUsuarios(modifier: Modifier = Modifier, vm: ViewModelUsuarios = viewMod
         campos = listOf(
             CampoForm("nombre", "Nombre"),
             CampoForm("correo", "Correo", "EJ: nombre@correo.cl"),
-            CampoForm("clave", "Contraseña inicial", "Mínimo 8 caracteres"),
-            campoOpciones("rol", "Rol", ROLES)
+            CampoForm("clave", "Contraseña inicial", "Mín. ${ReglasClave.MIN_LARGO} caract., mayúscula, número y especial"),
+            campoOpciones("rol", "Rol", ROLES, mitad = true),
+            campoOpciones("activo", "Estado", ESTADOS_USUARIO, mitad = true)
         ),
         construir = { v ->
             val correo = v.texto("correo", "Correo").lowercase()
             require(Patterns.EMAIL_ADDRESS.matcher(correo).matches()) { "Ingrese un correo válido." }
 
             val clave = v.texto("clave", "Contraseña inicial")
-            require(clave.length >= 8) { "La contraseña inicial debe tener al menos 8 caracteres." }
+            val errorClave = ReglasClave.validar(clave)
+            require(errorClave == null) { "Contraseña inicial no válida. $errorClave" }
 
             Usuarios(
                 nombre = v.texto("nombre", "Nombre"),
                 correo = correo,
                 contraseña = clave,
-                rol = v.texto("rol", "Rol").substringBefore(" ")
+                rol = v.texto("rol", "Rol").substringBefore(" "),
+                activo = v.texto("activo", "Estado") == "Activo"
             )
         },
         resumen = {

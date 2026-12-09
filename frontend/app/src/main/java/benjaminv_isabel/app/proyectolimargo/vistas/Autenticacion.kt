@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import benjaminv_isabel.app.proyectolimargo.ApiClient
 import benjaminv_isabel.app.proyectolimargo.Sesion
+import benjaminv_isabel.app.proyectolimargo.utilidades.ReglasClave
 import kotlinx.coroutines.launch
 
 /** Campo de correo con teclado de correo electronico. */
@@ -173,7 +174,7 @@ fun PantallaCambiarClave(modifier: Modifier = Modifier) {
             CampoClave(repetir, { repetir = it }, "Repetir nueva contraseña")
 
             Text(
-                text = "Mínimo 8 caracteres.",
+                text = ReglasClave.DESCRIPCION,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -184,12 +185,13 @@ fun PantallaCambiarClave(modifier: Modifier = Modifier) {
 
             BotonPrincipal(if (cargando) "Guardando..." else "Cambiar contraseña", habilitado = !cargando) {
                 exito = ""
+                val errorClave = ReglasClave.validar(nueva)
 
                 when {
                     actual.isEmpty() || nueva.isEmpty() || repetir.isEmpty() ->
                         mensajeError = "Complete todos los campos."
-                    nueva.length < 8 ->
-                        mensajeError = "La nueva contraseña debe tener al menos 8 caracteres."
+                    errorClave != null ->
+                        mensajeError = "La nueva contraseña no es válida. $errorClave"
                     nueva != repetir ->
                         mensajeError = "Las contraseñas nuevas no coinciden."
                     nueva == actual ->

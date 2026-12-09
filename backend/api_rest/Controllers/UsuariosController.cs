@@ -112,7 +112,7 @@ namespace api_rest.Controllers {
       if (await limarGo.Usuarios.AnyAsync(usu => usu.Correo == usuario.Correo)) {
 
         return Problem(title: "correo ya registrado",
-                       detail: $"el correo {usuario.Correo} ya ha sido registrado anteriormente" +
+                       detail: $"el correo {usuario.Correo} ya ha sido registrado anteriormente. " +
                        $"los correos deben ser unicos y no repetirse.",
                        instance: "/usuarios",
                        statusCode: StatusCodes.Status409Conflict);
@@ -172,49 +172,6 @@ namespace api_rest.Controllers {
                       title: "error",
                       statusCode: StatusCodes.Status500InternalServerError);
       }
-    }
-
-
-    [HttpPatch("{id:int}/json-patch")]
-    public async Task<ActionResult<Usuarios>> PatchUsuario(int id, JsonPatchDocument<UsuariosUpdateModel> documentoJson) {
-
-      var usuarioEncontrado = await limarGo.Usuarios.FindAsync(id);
-
-      if (usuarioEncontrado == null) {
-
-        return Problem(title: "Usuario no encontrado",
-                      detail: $"No se encontró el usuario con el id: {id}",
-                      instance: $"/usuarios/{id}",
-                      statusCode: StatusCodes.Status404NotFound);
-      }
-
-      //un modelo temporal para evitar que le pase algo al modelo actual.
-      UsuariosUpdateModel modeloTempUsuario = new() {
-        Correo = usuarioEncontrado.Correo,
-        Rol = usuarioEncontrado.Rol,
-        Nombre = usuarioEncontrado.Nombre,
-      };
-
-      var erroresPatch = new List<string>(3);
-
-      documentoJson.ApplyTo(modeloTempUsuario, err => erroresPatch.Add(err.ErrorMessage));
-
-      if (erroresPatch.Count > 0) {
-        return BadRequest(erroresPatch);
-      }
-
-
-
-      if (modeloTempUsuario.Correo != null) {
-        usuarioEncontrado.Correo = modeloTempUsuario.Correo;
-      }
-      if (modeloTempUsuario.Nombre != null) {
-        usuarioEncontrado.Nombre = modeloTempUsuario.Nombre;
-      }
-
-      await limarGo.SaveChangesAsync();
-      return Ok(usuarioEncontrado);
-
     }
 
 

@@ -1,7 +1,7 @@
 package benjaminv_isabel.app.proyectolimargo.utilidades
 
 object ReglasClave {
-    const val MIN_LARGO = 8
+    const val MIN_LARGO = 15
     const val MIN_ESPECIALES = 1
     const val MIN_NUMEROS = 1
     const val MIN_MAYUSCULAS = 1

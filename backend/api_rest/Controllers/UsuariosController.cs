@@ -74,15 +74,6 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status404NotFound);
       }
 
-      if (await limarGo.Usuarios.AnyAsync(usu => usu.Correo == usuario.Correo)) {
-
-        return Problem(title: "correo ya registrado",
-                       detail: $"el correo {usuario.Correo} ya ha sido registrado anteriormente" +
-                       $"los correos deben ser unicos y no repetirse.",
-                       instance: "/usuarios",
-                       statusCode: StatusCodes.Status409Conflict);
-      }
-
       return usuario;
     }
 
@@ -116,6 +107,15 @@ namespace api_rest.Controllers {
                       detail: "NO puede dejar vacio la contraseña del usuario.",
                       instance: "/usuarios",
                       statusCode: StatusCodes.Status400BadRequest);
+      }
+
+      if (await limarGo.Usuarios.AnyAsync(usu => usu.Correo == usuario.Correo)) {
+
+        return Problem(title: "correo ya registrado",
+                       detail: $"el correo {usuario.Correo} ya ha sido registrado anteriormente" +
+                       $"los correos deben ser unicos y no repetirse.",
+                       instance: "/usuarios",
+                       statusCode: StatusCodes.Status409Conflict);
       }
 
 

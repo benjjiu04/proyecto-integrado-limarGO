@@ -26,7 +26,7 @@ namespace api_rest.Controllers {
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
 
-    public async Task<ActionResult<DataFiltrada<Clientes>>> GetCliente([FromQuery] FilterClientes filtro) {
+    public async Task<ActionResult<DataFiltrada<Clientes>>> GetClientes([FromQuery] FilterClientes filtro) {
 
       var query = limarGo.Clientes.AsQueryable();
 
@@ -141,7 +141,6 @@ namespace api_rest.Controllers {
         limarGo.Clientes.Remove(cliente);
         await limarGo.SaveChangesAsync();
 
-        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Clientes", id.ToString());
       }
       catch (DbUpdateException dbErr) {
 

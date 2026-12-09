@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 
@@ -24,15 +25,12 @@ namespace api_rest.Controllers {
     //metodo pare recibir una peticion GET.
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
-    public async Task<List<Mantenciones>> GetMantencion(int? id, decimal? kmMantencion, DateOnly? fecha) {
+    public async Task<List<Mantenciones>> GetMantenciones(decimal? kmMantencion, DateOnly? fecha) {
 
       var query = limarGo.Mantenciones.AsQueryable();
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
 
-      if (id != null) {
-        query = query.Where(manten => manten.Id == id);
-      }
 
       if (kmMantencion != null) {
         query = query.Where(manten => manten.KmMantencion == kmMantencion);
@@ -122,21 +120,15 @@ namespace api_rest.Controllers {
         limarGo.Mantenciones.Remove(mantencion);
         await limarGo.SaveChangesAsync();
 
-        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Matenciones", id.ToString());
 
         return NoContent();
       }
-      catch(DbUpdateException dbErr) {
+      catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 }) {
 
-        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {dbErr.Message}",
-                      title: "error",
-                      statusCode: StatusCodes.Status500InternalServerError);
-      }
-      catch(Exception err) {
-
-        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {err.Message}",
-                      title: "error",
-                      statusCode: StatusCodes.Status500InternalServerError);
+        return Problem(title: "Mantencion en uso",
+                       detail: "No se puede eliminar la mantencion porque tiene vehiculos asociados.",
+                       instance: $"/mantenciones/{id}",
+                       statusCode: StatusCodes.Status409Conflict);
       }
 
     }

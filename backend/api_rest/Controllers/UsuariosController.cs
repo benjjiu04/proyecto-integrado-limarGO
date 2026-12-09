@@ -23,16 +23,13 @@ namespace api_rest.Controllers {
 
     //metodo pare recibir una peticion GET
     [HttpGet]
-    public async Task<List<Usuarios>> GetUsuario(int? id, string? nombre, string? correo, string? contraseña,
+    public async Task<List<Usuarios>> GetUsuarios(string? nombre, string? correo, string? contraseña,
                                                  string? rol) {
 
       var usuarios = limarGo.Usuarios;
       var query = limarGo.Usuarios.AsQueryable();
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
-      if (id != null) {
-        query = usuarios.Where(usu => usu.Id == id);
-      }
 
       if (nombre != null) {
 
@@ -151,7 +148,6 @@ namespace api_rest.Controllers {
         limarGo.Usuarios.Remove(usuario);
         await limarGo.SaveChangesAsync();
 
-        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Usuarios", id.ToString());
 
         return NoContent();
       }

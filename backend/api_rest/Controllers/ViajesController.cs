@@ -5,6 +5,7 @@ using api_rest.UpdateModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 
@@ -20,15 +21,11 @@ namespace api_rest.Controllers {
     //metodo pare recibir una peticion GET
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
-    public async Task<List<Viajes>> GetViaje(int? id, string? estado, string? destino,
+    public async Task<List<Viajes>> GetViajes(string? estado, string? destino,
                                             DateOnly? fecha, decimal? costo) {
 
       var query = limarGo.Viajes.AsQueryable();
 
-
-      if (id != null) {
-        query = query.Where(v => v.Id == id);
-      }
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
       if (estado != null) {
@@ -155,21 +152,14 @@ namespace api_rest.Controllers {
         limarGo.Viajes.Remove(viaje);
         await limarGo.SaveChangesAsync();
 
-        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Viajes", id.ToString());
-
         return NoContent();
       }
-      catch (DbUpdateException dbErr) {
+      catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 }) {
 
-        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {dbErr.Message}",
-                      title: "error",
-                      statusCode: StatusCodes.Status500InternalServerError);
-      }
-      catch (Exception err) {
-
-        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {err.Message}",
-                      title: "error",
-                      statusCode: StatusCodes.Status500InternalServerError);
+        return Problem(title: "Viaje en uso",
+                       detail: "No se puede eliminar el viaje porque tiene tablas asociadas.",
+                       instance: $"/viajes/{id}",
+                       statusCode: StatusCodes.Status409Conflict);
       }
 
     }

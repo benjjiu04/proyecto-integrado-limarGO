@@ -25,7 +25,7 @@ namespace api_rest.Controllers {
     //metodo pare recibir una peticion GET junto con los filtros opcionales de estado, destino, etc.
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
-    public async Task<ActionResult<DataFiltrada<Vehiculos>>> GetVehiculo([FromQuery] FilterVehiculos filtro) {
+    public async Task<ActionResult<DataFiltrada<Vehiculos>>> GetVehiculos([FromQuery] FilterVehiculos filtro) {
 
       var query = limarGo.Vehiculos.AsQueryable();
 
@@ -147,8 +147,6 @@ namespace api_rest.Controllers {
       try {
         limarGo.Vehiculos.Remove(vehiculo);
         await limarGo.SaveChangesAsync();
-
-        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Vehiculos", id.ToString());
 
         return NoContent();
       }

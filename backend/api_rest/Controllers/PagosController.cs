@@ -1,13 +1,14 @@
 using api_rest;
 using api_rest.DatabaseSQL;
 using api_rest.DatabaseSQL.Tablas;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
-using api_rest.UpdateModels;
-using System.Data;
 using api_rest.Filter;
+using api_rest.UpdateModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace api_rest.Controllers {
 
@@ -22,7 +23,7 @@ namespace api_rest.Controllers {
     //metodo pare recibir una peticion GET
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
-    public async Task<ActionResult<DataFiltrada<Pagos>>> GetPago([FromQuery] FilterPagos filtro) {
+    public async Task<ActionResult<DataFiltrada<Pagos>>> GetPagos([FromQuery] FilterPagos filtro) {
 
       var query = limarGo.Pagos.AsQueryable();
 
@@ -138,25 +139,18 @@ namespace api_rest.Controllers {
       }
 
       try {
+
         limarGo.Pagos.Remove(pago);
         await limarGo.SaveChangesAsync();
-        //reinicia el id actual.
-        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "pagos", id.ToString());
 
         return NoContent();
       }
-      catch (DbUpdateException dbErr) {
-
-        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {dbErr.Message}",
-                      title: "error",
-                      statusCode: StatusCodes.Status500InternalServerError);
-
-      }
-      catch (Exception err) {
-
-        return Problem(detail: $"ocurrió un error al tratar de eliminar la columna con el id {id}: {err.Message}",
-                      title: "error",
-                      statusCode: StatusCodes.Status500InternalServerError);
+      catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 }) {
+        // 547 = choca con una clave foránea: el conductor tiene viajes asociados.
+        return Problem(title: "Pago en uso",
+                       detail: "No se puede eliminar el pago porque tiene viajes asociados.",
+                       instance: $"/pagos/{id}",
+                       statusCode: StatusCodes.Status409Conflict);
       }
 
     }

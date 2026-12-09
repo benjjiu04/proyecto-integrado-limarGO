@@ -20,16 +20,12 @@ namespace api_rest.Controllers {
     //metodo pare recibir una peticion GET
     [HttpGet]
     [Authorize(Policy = "PuedeLeerDatos")]
-    public async Task<List<Conductores>> GetConductor(int? id, string? nombre, string? rut,
+    public async Task<List<Conductores>> GetConductores(string? nombre, string? rut,
                                                       string? telefono, string? tipo) {
 
       var query = limarGo.Conductores.AsQueryable();
 
       //se van añadiendo de a poco los filtros, ya que hay que validar que no sean null.
-
-      if (id != null) {
-        query = query.Where(conduc => conduc.Id == id);
-      }
 
       if (nombre != null) {
 
@@ -88,18 +84,11 @@ namespace api_rest.Controllers {
                        statusCode: StatusCodes.Status400BadRequest);
       }
 
-      //query para obtener todos los ruts y asi verificar que no se ingrese uno duplicado.
-      var query_ruts = await limarGo.Conductores.Select(conductor => conductor.Rut).ToListAsync();
-
-      foreach (var rut in query_ruts) {
-
-        if (conductor.Rut == rut) {
-
-          return Problem(title: "Rut ya registrado",
-                         detail: "Porfavor no ingrese un rut que ya ha sido ingresado.",
-                         instance: "/conductores",
-                         statusCode: StatusCodes.Status400BadRequest);
-        }
+      if (await limarGo.Conductores.AnyAsync(con => con.Rut == conductor.Rut)) {
+        return Problem(title: "Rut ya registrado",
+                       detail: "Ya existe un conductor con ese rut.",
+                       instance: "/conductores",
+                       statusCode: StatusCodes.Status409Conflict);
       }
 
       if (string.IsNullOrEmpty(conductor.Rut)) {
@@ -155,7 +144,6 @@ namespace api_rest.Controllers {
         limarGo.Conductores.Remove(conductor);
         await limarGo.SaveChangesAsync();
 
-        await Helper.IdentityExtensions.AjustarIdentityAsync(limarGo, "Conductores", id.ToString());
 
         return NoContent();
       }

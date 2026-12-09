@@ -27,7 +27,7 @@ namespace api_rest.Controllers{
     public async Task<IActionResult> Login(LoginRequest datos){
 
       var usuario = await db.Usuarios
-          .FirstOrDefaultAsync(u => u.Correo == datos.Correo && u.Activo);
+          .FirstOrDefaultAsync(u => u.Correo == datos.Correo);
 
       if (usuario == null ||
           new PasswordHasher<object>().VerifyHashedPassword(null!, usuario.Contraseña, datos.Contraseña)
@@ -69,11 +69,13 @@ namespace api_rest.Controllers{
       }
 
       var usuario = await db.Usuarios
-          .FirstOrDefaultAsync(u => u.Id == actual.UsuariosId && u.Activo);
+          .FirstOrDefaultAsync(u => u.Id == actual.UsuariosId);
 
-      if (usuario == null) return NoAutorizado("Usuario no disponible.");
+      if (usuario == null) {
+        return NoAutorizado("Usuario no disponible.");
+      }
 
-      // comienza una transaccion para cambiar el refresh token por uno nuevo.
+      // comienza una transaccion (todo o nada) para cambiar el refresh token por uno nuevo.
       await using var transaccion = await db.Database.BeginTransactionAsync();
 
       var (valor, nuevo) = CrearRefresh(usuario.Id, actual.FamiliaId);

@@ -1,0 +1,93 @@
+Ejecutando pruebas desde C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64)
+
+correcto Testings.TestRenovacionToken.EsTokenExpirado (3s 220ms)
+  desde C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64)
+  Salida estándar
+    fecha y hora de la ejecucion: [12-12-2026 19:50:27 -03:00]
+    --------------------
+    ID Caso: TST-API-002\n
+    Flujo evaluado:Autenticación, renovación de sesión con refresh token.
+    Petición POST al endpoint: /api/auth/refresh.
+    -------------------T
+    
+    ST-API-002 | status: 401 | detalle: Sesión expirada.
+    
+  Salida de error
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64) correcto [+2/x0/?0] (4s 339ms)
+
+Resumen de la serie de pruebas: Correcta!
+  total: 2
+  error: 0
+  correcto: 2
+  omitido: 0
+  duración: 4s 625ms
+C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\TestPasswordHashed.cs(17,42): warning xUnit1041: Fixture argument 'factory' does not have a fixture source (if it comes from a collection definition, ensure the definition is in the same assembly as the test) (https://xunit.net/xunit.analyzers/rules/xUnit1041) [C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\Testings.csproj]
+Ejecutando pruebas desde C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64)
+con errores Testings.TestPasswordHashed.EsTextoPlano (7ms)
+  desde C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64)
+  Xunit.MicrosoftTestingPlatform.XunitException: The following constructor parameters did not have matching fixture data: ApiFactory factory
+C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64) error con 1 errores [+0/x1/?0] (1s 069ms)
+Código de salida: 2
+
+Resumen de la serie de pruebas: Error!
+  total: 1
+  error: 1
+  correcto: 0
+  omitido: 0
+  duración: 1s 423ms
+La serie de pruebas se completó con un código de salida incorrecto: 2. Error al menos en una prueba. Véase: https://aka.ms/testingplatform/exitcodes
+Ejecutando pruebas desde C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64)
+
+
+      Application is shutting down...
+con errores Testings.TestPasswordHashed.EsTextoPlano (1s 937ms)
+  desde C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64)
+  no se pudo crear el usuario. codigo de estatus: 401
+    a las Testings.TestPasswordHashed.EsTextoPlano() en C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\TestPasswordHashed.cs:53
+    a las Testings.TestPasswordHashed.EsTextoPlano() en C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\TestPasswordHashed.cs:86
+    --- End of stack trace from previous location ---
+  Salida estándar
+    fecha y hora de la ejecucion: [12-12-2026 21:26:32 -03:00]
+    --------------------
+    ID Caso: TST-API-001\n
+    Flujo evaluado:  Guardado de contraseña hasheada al crear un usuario.
+    -------------------
+  Salida de error
+C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64) error con 1 errores [+0/x1/?0] (3s 115ms)
+Código de salida: 2
+
+Resumen de la serie de pruebas: Error!
+  total: 1
+  error: 1
+  correcto: 0
+  omitido: 0
+  duración: 3s 370ms
+La serie de pruebas se completó con un código de salida incorrecto: 2. Error al menos en una prueba. Véase: https://aka.ms/testingplatform/exitcodes
+Ejecutando pruebas desde C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64)
+
+
+correcto Testings.TestPasswordHashed.ContraseñaSeGuardaHasheada (3s 881ms)
+  desde C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64)
+  Salida estándar
+    fecha y hora de la ejecucion: [12-12-2026 21:28:47 -03:00]
+    --------------------
+    ID Caso: TST-API-001\n
+    Flujo evaluado:  Guardado de contraseña hasheada al crear un usuario.
+    -------------------
+    
+    coincide con el texto plano: no
+    verificación con el hasher de la aplicación: correcta
+    
+  Salida de error
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+C:\Users\eduar\Documentos\proyecto_limarGO\backend\Testings\bin\Debug\net10.0\Testings.dll (net10.0|x64) correcto [+1/x0/?0] (5s 275ms)
+
+Resumen de la serie de pruebas: Correcta!
+  total: 1
+  error: 0
+  correcto: 1
+  omitido: 0
+  duración: 5s 604ms

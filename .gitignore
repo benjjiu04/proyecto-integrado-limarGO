@@ -478,3 +478,5 @@ HashController.cs
 test_auth.py
 pass_hash.py
 hash_pass.py
+log_tests_api*.txt
+evidencia_*.txt

@@ -1,0 +1,55 @@
+
+----------------------------------------
+fecha y hora local del test: [12-13-2026 20:42:24]
+
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos est├ín actualizados para la restauraci├│n.
+
+Se han usado los or├¡genes siguientes:
+   https://api.nuget.org/v3/index.json
+   C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+
+El proyecto "api_rest" especificado no tiene paquetes vulnerables en los or├¡genes actuales.
+El proyecto "Testings" especificado no tiene paquetes vulnerables en los or├¡genes actuales.
+----------------------------------------
+
+
+----------------------------------------
+fecha y hora local del test: [12-13-2026 20:52:09]
+
+
+----------------------------------------
+fecha y hora local del test: [12-13-2026 20:52:21]
+
+
+----------------------------------------
+fecha y hora local del test: [12-13-2026 20:52:42]
+
+  Determinando los proyectos que se van a restaurar...
+C:\Users\eduar\Documentos\limarGO_original\backend\api_rest\api_rest.csproj : warning NU1903: El paquete "Microsoft.AspNetCore.Mvc.NewtonsoftJson" 10.0.15 tiene una vulnerabilidad de gravedad alta conocida, https://github.com/advisories/GHSA-ffhp-5cmr-mj35 [C:\Users\eduar\Documentos\limarGO_original\backend\api_rest.slnx]
+C:\Users\eduar\Documentos\limarGO_original\backend\api_rest\api_rest.csproj : warning NU1903: El paquete "Microsoft.Bcl.Cryptography" 10.0.2 tiene una vulnerabilidad de gravedad alta conocida, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [C:\Users\eduar\Documentos\limarGO_original\backend\api_rest.slnx]
+C:\Users\eduar\Documentos\limarGO_original\backend\Testings\Testings.csproj : warning NU1903: El paquete "Microsoft.AspNetCore.Mvc.NewtonsoftJson" 10.0.15 tiene una vulnerabilidad de gravedad alta conocida, https://github.com/advisories/GHSA-ffhp-5cmr-mj35 [C:\Users\eduar\Documentos\limarGO_original\backend\api_rest.slnx]
+C:\Users\eduar\Documentos\limarGO_original\backend\Testings\Testings.csproj : warning NU1903: El paquete "Microsoft.Bcl.Cryptography" 10.0.2 tiene una vulnerabilidad de gravedad alta conocida, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [C:\Users\eduar\Documentos\limarGO_original\backend\api_rest.slnx]
+  Se ha restaurado C:\Users\eduar\Documentos\limarGO_original\backend\Testings\Testings.csproj (en 1,63 s).
+  1 de 2┬áproyectos est├ín actualizados para la restauraci├│n.
+
+Se han usado los or├¡genes siguientes:
+   https://api.nuget.org/v3/index.json
+   C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+
+El proyecto "api_rest" tiene los paquetes vulnerables siguientes
+   [net10.0]: 
+   Paquete de nivel superior                      Solicitado   Resuelto   Gravedad   Direcci├│n URL de asesor├¡a                        
+   > Microsoft.AspNetCore.Mvc.NewtonsoftJson      10.0.15      10.0.15    High       https://github.com/advisories/GHSA-ffhp-5cmr-mj35
+
+   Paquete transitivo                Resuelto   Gravedad   Direcci├│n URL de asesor├¡a                        
+   > Microsoft.Bcl.Cryptography      10.0.2     High       https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+
+El proyecto "Testings" tiene los paquetes vulnerables siguientes
+   [net10.0]: 
+   Paquete transitivo                             Resuelto   Gravedad   Direcci├│n URL de asesor├¡a                        
+   > Microsoft.AspNetCore.Mvc.NewtonsoftJson      10.0.15    High       https://github.com/advisories/GHSA-ffhp-5cmr-mj35
+   > Microsoft.Bcl.Cryptography                   10.0.2     High       https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+
+----------------------------------------
+
